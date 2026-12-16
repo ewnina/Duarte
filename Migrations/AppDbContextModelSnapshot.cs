@@ -116,6 +116,21 @@ namespace PrestamoEspecial.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("PagareNotario")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PagareTestigos")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PagareTexto")
+                        .HasMaxLength(20000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PagareTitulo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Representante")
                         .HasMaxLength(150)
                         .HasColumnType("TEXT");

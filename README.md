@@ -248,9 +248,20 @@ Para restaurar o mover los datos a otro equipo, cierra la aplicación en el dest
 | Error `PdfSharpLicenseException` al generar el pagaré | Se actualizó PDFsharp-MigraDoc. Debe quedar fijado en la versión **6.1.1** (las 6.4 en adelante exigen licencia). |
 | El interés pendiente no incluye el mes recién vencido | Pulsa **Actualizar cuotas** en Pagos. Las cuotas se generan manualmente, una vez al día. |
 
+## Personalizar el pagaré
+
+En **Configuración → Pagaré** puedes cambiar:
+
+- El **título** del documento (por ejemplo "RECONOCIMIENTO DE DEUDA").
+- El **texto completo**: separa los párrafos con una línea en blanco y usa `**texto**` para negrita.
+- **Variables** que el sistema rellena con los datos de cada préstamo, como `{{DEUDOR}}`, `{{DEUDOR_CEDULA}}`, `{{MONTO_LETRAS}}`, `{{INTERES}}`, `{{CUOTA}}`, `{{FECHA}}` o `{{LUGAR_Y_FECHA}}`. Pulsa una variable de la lista para insertarla donde está el cursor. Si escribes una variable que no existe, el sistema no guarda y te indica cuál es.
+- Si el documento incluye las **firmas de testigos** y la **legalización notarial**.
+
+**Vista previa (PDF)** genera un ejemplo con lo que tienes en pantalla, sin guardar. **Restaurar plantilla por defecto** vuelve al texto original. Los cambios aplican a todos los pagarés que se generen desde ese momento, incluso de préstamos antiguos.
+
 ## Pagaré: aviso legal
 
-El pagaré es una plantilla estándar generada por la aplicación, no asesoría legal. Haz que un abogado la revise antes de usarla con clientes. Para un pagaré notarial formal, el notario debe completar y firmar el bloque de legalización.
+El pagaré es una plantilla estándar generada por la aplicación, no asesoría legal. Haz que un abogado la revise antes de usarla con clientes (y revisa también cualquier cambio que hagas al texto). Para un pagaré notarial formal, el notario debe completar y firmar el bloque de legalización.
 
 ## Estructura del proyecto
 

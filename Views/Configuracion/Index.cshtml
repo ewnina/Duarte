@@ -107,6 +107,72 @@
             <button type="submit" class="btn btn-primary">Guardar configuración</button>
         </div>
     </div>
+
+    <div class="card card-warning">
+        <div class="card-header">
+            <h3 class="card-title">Pagaré</h3>
+            <span class="text-sm text-slate-500">Texto y formato del documento PDF</span>
+        </div>
+        <div class="card-body space-y-4">
+            <div class="md:max-w-sm">
+                <label asp-for="PagareTitulo" class="form-label"></label>
+                <input asp-for="PagareTitulo" class="form-control" />
+                <span asp-validation-for="PagareTitulo"></span>
+            </div>
+
+            <div>
+                <label for="PagareTexto" class="form-label">@Html.DisplayNameFor(m => m.PagareTexto)</label>
+                <textarea id="PagareTexto" name="PagareTexto" rows="22" spellcheck="false"
+                          class="form-control font-mono text-[0.8rem] leading-relaxed">@(string.IsNullOrWhiteSpace(Model.PagareTexto) ? PagareService.PlantillaPorDefecto : Model.PagareTexto)</textarea>
+                <span asp-validation-for="PagareTexto"></span>
+                <p class="mt-1 text-xs text-slate-500">
+                    Separe los párrafos con una <strong>línea en blanco</strong>. Use <code>**texto**</code> para negrita.
+                    El último párrafo se mantiene junto a las firmas.
+                </p>
+            </div>
+
+            <div>
+                <div class="form-label">Variables disponibles <span class="font-normal text-slate-500">(clic para insertar en el cursor)</span></div>
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach (var (nombre, descripcion) in PagareService.Variables)
+                    {
+                        <button type="button" class="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-xs text-slate-700 hover:bg-slate-200"
+                                data-insert="{{@nombre}}" data-insert-target="#PagareTexto" title="@descripcion">{{@nombre}}</button>
+                    }
+                </div>
+                <details class="mt-2 text-sm">
+                    <summary class="cursor-pointer text-slate-500 hover:text-slate-800">Ver qué significa cada variable</summary>
+                    <table class="table-admin mt-2">
+                        <tbody>
+                            @foreach (var (nombre, descripcion) in PagareService.Variables)
+                            {
+                                <tr><td class="whitespace-nowrap font-mono text-xs">{{@nombre}}</td><td>@descripcion</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </details>
+            </div>
+
+            <div class="flex flex-wrap gap-x-6 gap-y-2">
+                <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input asp-for="PagareTestigos" type="checkbox" class="size-4" />
+                    @Html.DisplayNameFor(m => m.PagareTestigos)
+                </label>
+                <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input asp-for="PagareNotario" type="checkbox" class="size-4" />
+                    @Html.DisplayNameFor(m => m.PagareNotario)
+                </label>
+            </div>
+        </div>
+        <div class="card-footer flex flex-wrap justify-end gap-2">
+            <button type="submit" class="btn btn-default" asp-action="RestaurarPagare" formnovalidate
+                    data-confirm="¿Restaurar el texto y el título del pagaré a los valores por defecto? Se perderán los cambios guardados.">
+                Restaurar plantilla por defecto
+            </button>
+            <button type="submit" class="btn btn-default" asp-action="VistaPreviaPagare" formtarget="_blank">Vista previa (PDF)</button>
+            <button type="submit" class="btn btn-primary">Guardar configuración</button>
+        </div>
+    </div>
 </form>
 
 @if (Entorno.IsDevelopment())

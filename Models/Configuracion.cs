@@ -45,6 +45,21 @@ public class Configuracion
     [Display(Name = "Nombre de la moneda (plural)")]
     public string MonedaNombre { get; set; } = "PESOS DOMINICANOS";
 
+    [Required(ErrorMessage = "El título del documento es obligatorio")]
+    [StringLength(60)]
+    [Display(Name = "Título del documento")]
+    public string PagareTitulo { get; set; } = "PAGARÉ";
+
+    [StringLength(20000, ErrorMessage = "El texto es demasiado largo (máximo 20,000 caracteres)")]
+    [Display(Name = "Texto del pagaré")]
+    public string? PagareTexto { get; set; }
+
+    [Display(Name = "Incluir firmas de testigos")]
+    public bool PagareTestigos { get; set; } = true;
+
+    [Display(Name = "Incluir legalización notarial")]
+    public bool PagareNotario { get; set; } = true;
+
     [Required(ErrorMessage = "El nombre de la impresora es obligatorio")]
     [StringLength(150)]
     [Display(Name = "Nombre de la impresora en Windows")]
