@@ -25,6 +25,7 @@ Construida con ASP.NET Core MVC (.NET 10), Tailwind CSS, SQLite y Entity Framewo
 | Sistema operativo | **Windows 10 u 11** (x64). La impresión directa usa el spooler de Windows y el PDF usa la fuente Times New Roman de Windows. |
 | Runtime | **ASP.NET Core Runtime 10.0** (x64). Descarga: <https://dotnet.microsoft.com/download/dotnet/10.0> → "ASP.NET Core Runtime". |
 | Impresora (opcional) | Instalada en Windows con su driver. En este proyecto se usó el driver "Generic / Text Only", que deja pasar los comandos ESC/POS sin modificarlos. |
+| Permisos | Para instalar el servicio de Windows (Opción C): cuenta de **administrador**. Se usa el Windows PowerShell 5.1 que ya trae el sistema. |
 | Navegador | Edge, Chrome o Firefox actualizados. |
 | Internet | **No se necesita** para usar la aplicación (no usa CDN). |
 | Espacio | Menos de 100 MB. La base de datos crece muy poco. |
@@ -66,9 +67,9 @@ Abre <http://localhost:5250>. La base de datos `prestamo.db` se crea sola la pri
 
 Mientras desarrollas, `npm run watch:css` recompila los estilos al guardar.
 
-## Opción B: desplegar en otro computador (recomendado)
+## Opción B: desplegar en otro computador (ejecución manual con `iniciar.bat`)
 
-El despliegue consiste en **publicar** la aplicación en una carpeta y copiarla al equipo de destino. En el destino solo hace falta el runtime, no el SDK ni Node.
+El despliegue consiste en **publicar** la aplicación en una carpeta y copiarla al equipo de destino. En el destino solo hace falta el runtime, no el SDK ni Node. Para uso diario sin tener una ventana abierta, usa la **Opción C (servicio de Windows)**.
 
 ### 1. Publicar (en el equipo con el SDK)
 
@@ -120,6 +121,79 @@ Desde las otras PCs entra a `http://IP-DEL-SERVIDOR:5000` (averigua la IP con `i
 
 Conviene que corra con el mismo usuario de Windows que tiene la impresora instalada.
 
+## Opción C: instalar como servicio de Windows (recomendada para uso continuo)
+
+Como servicio, la aplicación arranca sola con el equipo (sin iniciar sesión), no depende de una ventana abierta y se reinicia automáticamente si falla.
+
+### 1. Publicar y copiar
+
+Igual que en la Opción B: publica con `dotnet publish -c Release -o C:\Publicar\PrestamoEspecial`, instala el **ASP.NET Core Runtime 10.0 (x64)** en el equipo de destino y copia la carpeta publicada a, por ejemplo, `C:\PrestamoEspecial`. La carpeta publicada ya incluye `instalar-servicio.ps1` y `desinstalar-servicio.ps1`.
+
+### 2. Instalar el servicio
+
+Abre **PowerShell como administrador** y ejecuta:
+
+```powershell
+cd C:\PrestamoEspecial
+powershell -ExecutionPolicy Bypass -File .\instalar-servicio.ps1
+```
+
+El script crea el servicio `PrestamoEspecial` (inicio automático, reinicio automático ante fallos), lo inicia y muestra su estado. Después abre <http://localhost:5000>.
+
+### 3. Verificar y administrar
+
+```powershell
+Get-Service PrestamoEspecial          # estado
+Stop-Service PrestamoEspecial         # detener
+Start-Service PrestamoEspecial        # iniciar
+Restart-Service PrestamoEspecial      # reiniciar (necesario tras cambiar appsettings.Production.json)
+```
+
+También aparece como **Prestamo Especial** en `services.msc`. Los errores de arranque se registran en el **Visor de eventos → Registros de Windows → Aplicación** (origen `PrestamoEspecial`).
+
+### 4. Puerto y acceso desde la red
+
+Por seguridad el servicio escucha solo en el propio equipo (`http://localhost:5000`). El puerto y las direcciones se cambian en `C:\PrestamoEspecial\appsettings.Production.json`:
+
+```json
+{
+  "Urls": "http://0.0.0.0:5000"
+}
+```
+
+Con `0.0.0.0` las otras computadoras de la red pueden entrar a `http://IP-DEL-SERVIDOR:5000`. Guarda el archivo, abre el puerto en el firewall (comando del paso 4 de la Opción B) y ejecuta `Restart-Service PrestamoEspecial`. Recuerda que la aplicación no tiene inicio de sesión (ver [Seguridad](#seguridad)).
+
+### 5. Base de datos e impresora
+
+- **Base de datos:** como servicio, `prestamo.db` se crea siempre dentro de la carpeta de la aplicación (`C:\PrestamoEspecial\prestamo.db`), no importa desde dónde arranque Windows el servicio. La cuenta del servicio necesita permiso de escritura en esa carpeta (la cuenta por defecto, Sistema local, ya lo tiene).
+- **Impresora:** por defecto el servicio corre como **Sistema local**, que ve las impresoras instaladas en el equipo (por ejemplo una USB). Si el recibo no sale y aparece "No se encontró la impresora", la impresora probablemente pertenece a un usuario concreto (impresoras de red agregadas por usuario). Desinstala el servicio y vuelve a instalarlo indicando ese usuario:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\instalar-servicio.ps1 -Usuario ".\NombreDeUsuario"
+```
+
+El script pedirá la contraseña de ese usuario de Windows.
+
+### 6. Actualizar con el servicio instalado
+
+```powershell
+Stop-Service PrestamoEspecial
+# Copiar la carpeta publicada nueva sobre C:\PrestamoEspecial,
+# SIN reemplazar prestamo.db ni appsettings.Production.json (si lo modificaste)
+Start-Service PrestamoEspecial
+```
+
+Haz un respaldo de `prestamo.db` antes de actualizar. Las migraciones se aplican solas al arrancar.
+
+### 7. Desinstalar el servicio
+
+```powershell
+cd C:\PrestamoEspecial
+powershell -ExecutionPolicy Bypass -File .\desinstalar-servicio.ps1
+```
+
+Elimina solo el servicio; la aplicación y los datos (`prestamo.db`) se conservan.
+
 ## Configuración inicial
 
 Entra a **Configuración** en el menú lateral y completa:
@@ -149,9 +223,9 @@ Para restaurar o mover los datos a otro equipo, cierra la aplicación en el dest
 
 1. Haz un respaldo de `prestamo.db`.
 2. En el equipo de publicación: `git pull`, `npm install` y `dotnet publish -c Release -o C:\Publicar\PrestamoEspecial`.
-3. Cierra la aplicación en el destino.
+3. Cierra la aplicación en el destino (si es un servicio: `Stop-Service PrestamoEspecial`).
 4. Copia la carpeta publicada **sin reemplazar** `prestamo.db`.
-5. Inicia de nuevo. Los cambios de esquema de la base de datos se aplican solos al arrancar.
+5. Inicia de nuevo (`Start-Service PrestamoEspecial` o `iniciar.bat`). Los cambios de esquema de la base de datos se aplican solos al arrancar.
 
 ## Seguridad
 
@@ -165,7 +239,9 @@ Para restaurar o mover los datos a otro equipo, cierra la aplicación en el dest
 | La página no tiene estilos | Falta `wwwroot\css\app.css`. En desarrollo ejecuta `npm install` y `dotnet build`; en producción usa la carpeta generada por `dotnet publish`. |
 | `Address already in use` | El puerto está ocupado. Cambia el puerto en `ASPNETCORE_URLS` o cierra la otra instancia. |
 | "Access is denied" al ejecutar el `.exe` | Una política de Windows bloquea el ejecutable. Usa `dotnet PrestamoEspecial.dll`. |
-| La aplicación no abre en otra PC | Revisa el firewall (paso 4) y que `ASPNETCORE_URLS` use `0.0.0.0`. |
+| La aplicación no abre en otra PC | Revisa el firewall y que la dirección use `0.0.0.0` (`ASPNETCORE_URLS` en `iniciar.bat`, o `Urls` en `appsettings.Production.json` si es servicio). |
+| El servicio no inicia | Mira el Visor de eventos → Aplicación (origen `PrestamoEspecial`). Causas típicas: falta el ASP.NET Core Runtime 10, el puerto está ocupado o la cuenta del servicio no puede escribir en la carpeta. |
+| `instalar-servicio.ps1` dice que no se puede ejecutar scripts | Ejecútalo con `powershell -ExecutionPolicy Bypass -File .\instalar-servicio.ps1`, en una consola abierta como administrador. |
 | Los datos "desaparecieron" | La aplicación se inició desde otra carpeta y creó una base nueva. Inicia siempre con `iniciar.bat` (usa `cd /d "%~dp0"`). |
 | Error `PdfSharpLicenseException` al generar el pagaré | Se actualizó PDFsharp-MigraDoc. Debe quedar fijado en la versión **6.1.1** (las 6.4 en adelante exigen licencia). |
 | El interés pendiente no incluye el mes recién vencido | Pulsa **Actualizar cuotas** en Pagos. Las cuotas se generan manualmente, una vez al día. |
@@ -182,6 +258,7 @@ Models/        Entidades: Cliente, Prestamo, Cuota, Pago, Configuracion
 Services/      Lógica de negocio, recibos ESC/POS, pagaré PDF, dashboard
 Data/          AppDbContext (SQLite)
 Migrations/    Migraciones de Entity Framework Core
+deploy/        Scripts para instalar y quitar el servicio de Windows (se copian a la carpeta publicada)
 Views/         Vistas Razor y layout estilo AdminLTE
 Styles/        Fuente de Tailwind CSS (se compila a wwwroot/css/app.css)
 wwwroot/       Archivos estáticos (CSS compilado y JavaScript)

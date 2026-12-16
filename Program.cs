@@ -1,12 +1,19 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PrestamoEspecial.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Host.UseWindowsService(o => o.ServiceName = "PrestamoEspecial");
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=prestamo.db"));
+
+var cadenaConexion = new SqliteConnectionStringBuilder(
+    builder.Configuration.GetConnectionString("Default") ?? "Data Source=prestamo.db");
+if (!Path.IsPathRooted(cadenaConexion.DataSource))
+    cadenaConexion.DataSource = Path.Combine(builder.Environment.ContentRootPath, cadenaConexion.DataSource);
+builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(cadenaConexion.ToString()));
 
 builder.Services.AddScoped<PrestamoEspecial.Services.CuentaPrestamoService>();
 builder.Services.Configure<PrestamoEspecial.Services.ReciboOptions>(builder.Configuration.GetSection("Recibo"));
