@@ -1,0 +1,117 @@
+@model List<PrestamoConResumen>
+@{
+    ViewData["Title"] = "Pagos";
+    var recientes = ViewData["Recientes"] as List<Pago> ?? [];
+    var atrasados = Model.Count(x => x.Resumen.Estado == EstadoPrestamo.Atrasado);
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@error</div>
+}
+@if (TempData["Ok"] is string ok)
+{
+    <div class="mb-4 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@ok</div>
+}
+
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="info-box">
+        <span class="info-box-icon bg-info text-2xl font-bold">@Model.Count</span>
+        <div class="px-4"><div class="text-sm text-slate-500">Préstamos activos</div></div>
+    </div>
+    <div class="info-box">
+        <span class="info-box-icon bg-danger text-2xl font-bold">@atrasados</span>
+        <div class="px-4"><div class="text-sm text-slate-500">Atrasados</div></div>
+    </div>
+    <div class="info-box">
+        <span class="info-box-icon bg-success text-2xl font-bold">@Model.Sum(x => x.Resumen.InteresPendiente).ToString("N0")</span>
+        <div class="px-4"><div class="text-sm text-slate-500">Interés pendiente total</div></div>
+    </div>
+</div>
+
+<div class="card card-primary">
+    <div class="card-header flex-wrap gap-2">
+        <h3 class="card-title">Cobranza</h3>
+        <div class="flex gap-2">
+            <form asp-action="ProbarImpresora" method="post">
+                <button type="submit" class="btn btn-default">Probar impresora</button>
+            </form>
+            <form asp-action="ActualizarCuotas" method="post">
+                <button type="submit" class="btn btn-primary">Actualizar cuotas</button>
+            </form>
+        </div>
+    </div>
+    <div class="card-body overflow-x-auto !p-0">
+        <table class="table-admin">
+            <thead>
+                <tr>
+                    <th>Préstamo</th>
+                    <th>Cliente</th>
+                    <th class="text-right">Saldo capital</th>
+                    <th class="text-right">Interés pendiente</th>
+                    <th class="text-right">Meses sin pagar</th>
+                    <th class="text-right">Días de atraso</th>
+                    <th>Estado</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model)
+                {
+                    var r = x.Resumen;
+                    <tr>
+                        <td class="font-medium">#@x.Prestamo.Id</td>
+                        <td>@x.Prestamo.Cliente?.Nombre</td>
+                        <td class="text-right">@r.SaldoCapital.ToString("N2")</td>
+                        <td class="text-right @(r.InteresPendiente > 0 ? "font-semibold text-danger" : "")">@r.InteresPendiente.ToString("N2")</td>
+                        <td class="text-right">@r.MesesAtraso</td>
+                        <td class="text-right">@r.DiasAtraso</td>
+                        <td><partial name="_EstadoBadge" model="r.Estado" /></td>
+                        <td>
+                            <div class="flex justify-end gap-1">
+                                <a asp-controller="Prestamos" asp-action="Details" asp-route-id="@x.Prestamo.Id" class="btn btn-default !px-2 !py-1">Estado de cuenta</a>
+                                <a asp-action="Create" asp-route-prestamoId="@x.Prestamo.Id" class="btn btn-success !px-2 !py-1">Cobrar</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="py-8 text-center text-slate-500">No hay préstamos activos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer text-sm text-slate-500">Las cuotas se generan al pulsar "Actualizar cuotas". Úselo una vez al día.</div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h3 class="card-title">Últimos pagos</h3></div>
+    <div class="card-body overflow-x-auto !p-0">
+        <table class="table-admin">
+            <thead>
+                <tr>
+                    <th>Fecha</th><th>Préstamo</th><th>Cliente</th>
+                    <th class="text-right">Monto</th><th class="text-right">A interés</th><th class="text-right">A capital</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in recientes)
+                {
+                    <tr>
+                        <td>@x.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td><a asp-controller="Prestamos" asp-action="Details" asp-route-id="@x.PrestamoId">#@x.PrestamoId</a></td>
+                        <td>@x.Prestamo?.Cliente?.Nombre</td>
+                        <td class="text-right font-semibold">@x.Monto.ToString("N2")</td>
+                        <td class="text-right">@x.MontoInteres.ToString("N2")</td>
+                        <td class="text-right">@x.MontoCapital.ToString("N2")</td>
+                    </tr>
+                }
+                @if (recientes.Count == 0)
+                {
+                    <tr><td colspan="6" class="py-6 text-center text-slate-500">Todavía no se han registrado pagos.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

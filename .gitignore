@@ -1,0 +1,13 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node
+node_modules/
+
+# Base de datos local (datos reales de clientes y préstamos)
+*.db
+*.db-shm
+*.db-wal

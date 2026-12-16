@@ -1,0 +1,38 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Detalle del cliente";
+    ViewData["Breadcrumb"] = new[] { ("Clientes", (string?)Url.Action("Index")) };
+
+    var campos = new (string Label, string? Valor)[]
+    {
+        ("Nombre del cliente", Model.Nombre),
+        ("Cédula", Model.Cedula),
+        ("Teléfono 1", Model.Telefono1),
+        ("Teléfono 2", Model.Telefono2),
+        ("Dirección", Model.Direccion),
+        ("Dónde trabaja", Model.DondeTrabaja),
+        ("Próximo a", Model.ProximoA),
+        ("Referencia 1", Model.Referencia1),
+        ("Teléfono ref. 1", Model.TelefonoRef1),
+        ("Referencia 2", Model.Referencia2),
+        ("Teléfono ref. 2", Model.TelefonoRef2),
+    };
+}
+
+<div class="card card-primary max-w-4xl">
+    <div class="card-body">
+        <dl class="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
+            @foreach (var (label, valor) in campos)
+            {
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">@label</dt>
+                    <dd class="mt-0.5">@(string.IsNullOrWhiteSpace(valor) ? "—" : valor)</dd>
+                </div>
+            }
+        </dl>
+    </div>
+    <div class="card-footer flex justify-end gap-2">
+        <a asp-action="Index" class="btn btn-default">Volver</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+    </div>
+</div>

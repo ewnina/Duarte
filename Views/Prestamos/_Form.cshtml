@@ -1,0 +1,65 @@
+@model Prestamo
+@{
+    var bloqueado = ViewData["Bloqueado"] is true;
+    var bloqueo = bloqueado ? "bg-slate-100" : "";
+}
+
+<div asp-validation-summary="ModelOnly" class="mb-3 text-sm text-danger"></div>
+
+<div class="card-body">
+    @if (bloqueado)
+    {
+        <div class="mb-4 rounded border border-yellow-200 bg-yellow-50 px-4 py-2 text-sm text-yellow-800">
+            Este préstamo ya tiene cuotas o pagos: solo se puede cambiar el cliente. Fecha, monto e interés están bloqueados.
+        </div>
+    }
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+            <label class="form-label">Número</label>
+            <input class="form-control bg-slate-100" value="@(Model.Id > 0 ? Model.Id.ToString() : "Automático")" readonly tabindex="-1" />
+        </div>
+        <div>
+            <label asp-for="Fecha" class="form-label"></label>
+            <input asp-for="Fecha" type="date" class="form-control @bloqueo" readonly="@bloqueado" />
+            <span asp-validation-for="Fecha"></span>
+        </div>
+
+        <div class="relative md:col-span-2" data-autocomplete data-url="@Url.Action("Buscar", "Clientes")">
+            <label asp-for="ClienteId" class="form-label"></label>
+            <input type="text" class="form-control" data-ac-input autocomplete="off"
+                   placeholder="Escriba el nombre o teléfono del cliente..."
+                   value="@ViewData["ClienteNombre"]" />
+            <input type="hidden" asp-for="ClienteId" data-ac-id value="@(Model.ClienteId > 0 ? Model.ClienteId.ToString() : "")" />
+            <ul class="ac-list" data-ac-list hidden></ul>
+            <span asp-validation-for="ClienteId"></span>
+        </div>
+
+        <div>
+            <label asp-for="Monto" class="form-label"></label>
+            <input asp-for="Monto" type="number" step="0.01" min="0" class="form-control @bloqueo" readonly="@bloqueado" data-monto
+                   value="@(Model.Monto > 0 ? Model.Monto.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" />
+            <span asp-validation-for="Monto"></span>
+        </div>
+        <div>
+            <label asp-for="Interes" class="form-label"></label>
+            <input asp-for="Interes" type="number" step="0.01" min="0" max="100" class="form-control @bloqueo" readonly="@bloqueado" data-interes
+                   value="@(Model.Interes > 0 ? Model.Interes.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" />
+            <span asp-validation-for="Interes"></span>
+        </div>
+
+        <div>
+            <label asp-for="Frecuencia" class="form-label"></label>
+            <input class="form-control bg-slate-100" value="Mensual" readonly tabindex="-1" />
+        </div>
+        <div>
+            <label class="form-label">Cuota mensual</label>
+            <input class="form-control bg-slate-100 font-semibold" data-cuota readonly tabindex="-1" value="0.00" />
+            <p class="mt-1 text-xs text-slate-500">Se calcula automáticamente: monto × interés %.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card-footer flex justify-end gap-2">
+    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</div>

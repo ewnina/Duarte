@@ -1,0 +1,90 @@
+@model List<PrestamoConResumen>
+@{
+    ViewData["Title"] = "Morosidad";
+    ViewData["Breadcrumb"] = new[] { ("Reportes", (string?)null) };
+
+    var rangos = new (string Nombre, Func<PrestamoConResumen, bool> Filtro)[]
+    {
+        ("1 mes sin pagar", x => x.Resumen.MesesAtraso == 1),
+        ("2 meses sin pagar", x => x.Resumen.MesesAtraso == 2),
+        ("3 meses o más", x => x.Resumen.MesesAtraso >= 3),
+    };
+}
+
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    @foreach (var (nombre, filtro) in rangos)
+    {
+        var grupo = Model.Where(filtro).ToList();
+        <div class="card mb-0">
+            <div class="card-body">
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">@nombre</div>
+                <div class="text-3xl font-semibold">@grupo.Count <span class="text-base font-normal text-slate-500">préstamo(s)</span></div>
+                <div class="text-sm text-slate-600">Interés pendiente: <span class="font-semibold">@grupo.Sum(x => x.Resumen.InteresPendiente).ToString("N2")</span></div>
+                <div class="text-sm text-slate-600">Capital expuesto: <span class="font-semibold">@grupo.Sum(x => x.Resumen.SaldoCapital).ToString("N2")</span></div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card card-danger mt-4">
+    <div class="card-header flex-wrap gap-2">
+        <div>
+            <h3 class="card-title">Préstamos atrasados</h3>
+            <p class="text-sm text-slate-500">Ordenados por días de atraso &middot; Generado el @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div class="no-print flex gap-2">
+            <button type="button" class="btn btn-default" data-print>Imprimir</button>
+            <a asp-action="MorosidadCsv" class="btn btn-primary">Exportar CSV</a>
+        </div>
+    </div>
+    <div class="card-body overflow-x-auto !p-0">
+        <table class="table-admin">
+            <thead>
+                <tr>
+                    <th>Préstamo</th>
+                    <th>Cliente</th>
+                    <th>Teléfonos</th>
+                    <th class="text-right">Meses</th>
+                    <th class="text-right">Días</th>
+                    <th class="text-right">Interés pendiente</th>
+                    <th class="text-right">Saldo capital</th>
+                    <th>Último pago</th>
+                    <th class="no-print"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model)
+                {
+                    var c = x.Prestamo.Cliente;
+                    <tr>
+                        <td class="font-medium"><a asp-controller="Prestamos" asp-action="Details" asp-route-id="@x.Prestamo.Id">#@x.Prestamo.Id</a></td>
+                        <td>@c?.Nombre</td>
+                        <td>@string.Join(" / ", new[] { c?.Telefono1, c?.Telefono2 }.Where(t => !string.IsNullOrWhiteSpace(t)))</td>
+                        <td class="text-right">@x.Resumen.MesesAtraso</td>
+                        <td class="text-right">@x.Resumen.DiasAtraso</td>
+                        <td class="text-right font-semibold text-danger">@x.Resumen.InteresPendiente.ToString("N2")</td>
+                        <td class="text-right">@x.Resumen.SaldoCapital.ToString("N2")</td>
+                        <td>@(x.Prestamo.Pagos.Count == 0 ? "—" : x.Prestamo.Pagos.Max(p => p.Fecha).ToString("dd/MM/yyyy"))</td>
+                        <td class="no-print text-right"><a asp-controller="Pagos" asp-action="Create" asp-route-prestamoId="@x.Prestamo.Id" class="btn btn-success !px-2 !py-1">Cobrar</a></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="9" class="py-8 text-center text-slate-500">No hay préstamos atrasados.</td></tr>
+                }
+            </tbody>
+            @if (Model.Count > 0)
+            {
+                <tfoot>
+                    <tr class="border-t-2 border-slate-300 font-semibold">
+                        <td colspan="5" class="px-3 py-2">Totales (@Model.Count)</td>
+                        <td class="px-3 py-2 text-right">@Model.Sum(x => x.Resumen.InteresPendiente).ToString("N2")</td>
+                        <td class="px-3 py-2 text-right">@Model.Sum(x => x.Resumen.SaldoCapital).ToString("N2")</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+    <div class="card-footer text-sm text-slate-500">Basado en las cuotas generadas. Pulse "Actualizar cuotas" en Pagos para incluir los meses recién vencidos.</div>
+</div>

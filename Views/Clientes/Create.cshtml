@@ -1,0 +1,11 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Nuevo cliente";
+    ViewData["Breadcrumb"] = new[] { ("Clientes", (string?)Url.Action("Index")) };
+}
+
+<div class="card card-primary max-w-4xl">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+    </form>
+</div>

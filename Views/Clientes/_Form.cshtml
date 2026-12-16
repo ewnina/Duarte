@@ -1,0 +1,74 @@
+@model Cliente
+
+<div asp-validation-summary="ModelOnly" class="mb-3 text-sm text-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="card-body">
+    <h4 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Datos del cliente</h4>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="md:col-span-2">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" autofocus />
+            <span asp-validation-for="Nombre"></span>
+        </div>
+        <div class="md:col-span-2">
+            <label asp-for="Cedula" class="form-label"></label>
+            <input asp-for="Cedula" class="form-control md:max-w-xs" placeholder="000-0000000-0" inputmode="numeric" />
+            <span asp-validation-for="Cedula"></span>
+        </div>
+        <div>
+            <label asp-for="Telefono1" class="form-label"></label>
+            <input asp-for="Telefono1" class="form-control" />
+            <span asp-validation-for="Telefono1"></span>
+        </div>
+        <div>
+            <label asp-for="Telefono2" class="form-label"></label>
+            <input asp-for="Telefono2" class="form-control" />
+            <span asp-validation-for="Telefono2"></span>
+        </div>
+        <div class="md:col-span-2">
+            <label asp-for="Direccion" class="form-label"></label>
+            <input asp-for="Direccion" class="form-control" />
+            <span asp-validation-for="Direccion"></span>
+        </div>
+        <div>
+            <label asp-for="DondeTrabaja" class="form-label"></label>
+            <input asp-for="DondeTrabaja" class="form-control" />
+            <span asp-validation-for="DondeTrabaja"></span>
+        </div>
+        <div>
+            <label asp-for="ProximoA" class="form-label"></label>
+            <input asp-for="ProximoA" class="form-control" />
+            <span asp-validation-for="ProximoA"></span>
+        </div>
+    </div>
+
+    <h4 class="mb-3 mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">Referencias</h4>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+            <label asp-for="Referencia1" class="form-label"></label>
+            <input asp-for="Referencia1" class="form-control" />
+            <span asp-validation-for="Referencia1"></span>
+        </div>
+        <div>
+            <label asp-for="TelefonoRef1" class="form-label"></label>
+            <input asp-for="TelefonoRef1" class="form-control" />
+            <span asp-validation-for="TelefonoRef1"></span>
+        </div>
+        <div>
+            <label asp-for="Referencia2" class="form-label"></label>
+            <input asp-for="Referencia2" class="form-control" />
+            <span asp-validation-for="Referencia2"></span>
+        </div>
+        <div>
+            <label asp-for="TelefonoRef2" class="form-label"></label>
+            <input asp-for="TelefonoRef2" class="form-control" />
+            <span asp-validation-for="TelefonoRef2"></span>
+        </div>
+    </div>
+</div>
+
+<div class="card-footer flex justify-end gap-2">
+    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</div>

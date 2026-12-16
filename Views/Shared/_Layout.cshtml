@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PrestamoEspecial</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <script>
+        if (localStorage.getItem('sidebar-collapsed') === '1' && window.innerWidth >= 1024) {
+            document.documentElement.classList.add('sidebar-collapsed-init');
+        }
+    </script>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="app-wrapper">
+        <partial name="_Sidebar" />
+        <div class="sidebar-overlay" data-sidebar-overlay></div>
+
+        <div class="app-main">
+            <partial name="_Navbar" />
+            <partial name="_ContentHeader" />
+
+            <main class="content-body" role="main">
+                @RenderBody()
+            </main>
+
+            <partial name="_Footer" />
+        </div>
+    </div>
+
+    <script src="~/js/layout.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

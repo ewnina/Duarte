@@ -1,0 +1,72 @@
+@model List<PrestamoConResumen>
+@{
+    ViewData["Title"] = "Cartera vigente";
+    ViewData["Breadcrumb"] = new[] { ("Reportes", (string?)null) };
+    var capital = Model.Sum(x => x.Resumen.SaldoCapital);
+    var original = Model.Sum(x => x.Prestamo.Monto);
+}
+
+<div class="card card-primary">
+    <div class="card-header flex-wrap gap-2">
+        <div>
+            <h3 class="card-title">Cartera vigente</h3>
+            <p class="text-sm text-slate-500">Préstamos con saldo o interés pendiente &middot; Generado el @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div class="no-print flex gap-2">
+            <button type="button" class="btn btn-default" data-print>Imprimir</button>
+            <a asp-action="CarteraCsv" class="btn btn-primary">Exportar CSV</a>
+        </div>
+    </div>
+    <div class="card-body overflow-x-auto !p-0">
+        <table class="table-admin">
+            <thead>
+                <tr>
+                    <th>Préstamo</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th class="text-right">Monto original</th>
+                    <th class="text-right">Saldo capital</th>
+                    <th class="text-right">% abonado</th>
+                    <th class="text-right">Interés mensual</th>
+                    <th class="text-right">Interés pendiente</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model)
+                {
+                    var r = x.Resumen;
+                    <tr>
+                        <td class="font-medium"><a asp-controller="Prestamos" asp-action="Details" asp-route-id="@x.Prestamo.Id">#@x.Prestamo.Id</a></td>
+                        <td>@x.Prestamo.Cliente?.Nombre</td>
+                        <td>@x.Prestamo.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td class="text-right">@x.Prestamo.Monto.ToString("N2")</td>
+                        <td class="text-right font-semibold">@r.SaldoCapital.ToString("N2")</td>
+                        <td class="text-right">@r.PorcentajeAbonado.ToString("0.#")%</td>
+                        <td class="text-right">@r.CuotaVigente.ToString("N2")</td>
+                        <td class="text-right @(r.InteresPendiente > 0 ? "font-semibold text-danger" : "")">@r.InteresPendiente.ToString("N2")</td>
+                        <td><partial name="_EstadoBadge" model="r.Estado" /></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="9" class="py-8 text-center text-slate-500">No hay préstamos vigentes.</td></tr>
+                }
+            </tbody>
+            @if (Model.Count > 0)
+            {
+                <tfoot>
+                    <tr class="border-t-2 border-slate-300 font-semibold">
+                        <td colspan="3" class="px-3 py-2">Totales (@Model.Count)</td>
+                        <td class="px-3 py-2 text-right">@original.ToString("N2")</td>
+                        <td class="px-3 py-2 text-right">@capital.ToString("N2")</td>
+                        <td></td>
+                        <td class="px-3 py-2 text-right">@Model.Where(x => x.Resumen.SaldoCapital > 0).Sum(x => x.Resumen.CuotaVigente).ToString("N2")</td>
+                        <td class="px-3 py-2 text-right">@Model.Sum(x => x.Resumen.InteresPendiente).ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>

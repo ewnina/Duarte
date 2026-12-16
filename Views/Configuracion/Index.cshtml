@@ -1,0 +1,105 @@
+@model Configuracion
+@{
+    ViewData["Title"] = "Configuración";
+}
+
+@if (TempData["Ok"] is string ok)
+{
+    <div class="mb-4 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@ok</div>
+}
+
+<form asp-action="Index" method="post" class="max-w-4xl">
+    <div asp-validation-summary="ModelOnly" class="mb-3 text-sm text-danger"></div>
+
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Datos de la empresa</h3>
+            <span class="text-sm text-slate-500">Se usan en el recibo y en el pagaré</span>
+        </div>
+        <div class="card-body">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div class="md:col-span-2">
+                    <label asp-for="Empresa" class="form-label"></label>
+                    <input asp-for="Empresa" class="form-control" />
+                    <span asp-validation-for="Empresa"></span>
+                </div>
+                <div>
+                    <label asp-for="Rnc" class="form-label"></label>
+                    <input asp-for="Rnc" class="form-control" />
+                    <span asp-validation-for="Rnc"></span>
+                </div>
+                <div>
+                    <label asp-for="Telefono" class="form-label"></label>
+                    <input asp-for="Telefono" class="form-control" />
+                    <span asp-validation-for="Telefono"></span>
+                </div>
+                <div class="md:col-span-2">
+                    <label asp-for="Direccion" class="form-label"></label>
+                    <input asp-for="Direccion" class="form-control" />
+                    <span asp-validation-for="Direccion"></span>
+                </div>
+                <div>
+                    <label asp-for="Ciudad" class="form-label"></label>
+                    <input asp-for="Ciudad" class="form-control" />
+                    <span asp-validation-for="Ciudad"></span>
+                </div>
+                <div></div>
+                <div>
+                    <label asp-for="Representante" class="form-label"></label>
+                    <input asp-for="Representante" class="form-control" />
+                    <span asp-validation-for="Representante"></span>
+                </div>
+                <div>
+                    <label asp-for="RepresentanteCedula" class="form-label"></label>
+                    <input asp-for="RepresentanteCedula" class="form-control" />
+                    <span asp-validation-for="RepresentanteCedula"></span>
+                </div>
+                <div>
+                    <label asp-for="MonedaSimbolo" class="form-label"></label>
+                    <input asp-for="MonedaSimbolo" class="form-control" />
+                    <span asp-validation-for="MonedaSimbolo"></span>
+                </div>
+                <div>
+                    <label asp-for="MonedaNombre" class="form-label"></label>
+                    <input asp-for="MonedaNombre" class="form-control" />
+                    <span asp-validation-for="MonedaNombre"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-success">
+        <div class="card-header">
+            <h3 class="card-title">Impresora de recibos</h3>
+            <span class="text-sm text-slate-500">Prueba la impresión desde Pagos → Probar impresora</span>
+        </div>
+        <div class="card-body">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div class="md:col-span-3">
+                    <label asp-for="Impresora" class="form-label"></label>
+                    <input asp-for="Impresora" class="form-control" />
+                    <span asp-validation-for="Impresora"></span>
+                </div>
+                <div>
+                    <label asp-for="Columnas" class="form-label"></label>
+                    <input asp-for="Columnas" type="number" min="20" max="80" class="form-control" />
+                    <span asp-validation-for="Columnas"></span>
+                </div>
+                <div>
+                    <label asp-for="LineasFinales" class="form-label"></label>
+                    <input asp-for="LineasFinales" type="number" min="0" max="30" class="form-control" />
+                    <span asp-validation-for="LineasFinales"></span>
+                </div>
+                <div class="flex items-end pb-2">
+                    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+                        <input asp-for="CortarPapel" type="checkbox" class="size-4" />
+                        @Html.DisplayNameFor(m => m.CortarPapel)
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer flex justify-end">
+            <button type="submit" class="btn btn-primary">Guardar configuración</button>
+        </div>
+    </div>
+</form>

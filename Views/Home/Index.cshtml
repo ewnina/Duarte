@@ -1,0 +1,224 @@
+@model DashboardDatos
+@using System.Globalization
+@functions {
+    static readonly string[] MesesEs = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    static string Mes(DateOnly d) => $"{MesesEs[d.Month - 1]} {d.Year}";
+
+    static decimal MaximoLimpio(decimal max)
+    {
+        if (max <= 0) return 1000m;
+        var magnitud = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)max)));
+        foreach (var factor in new[] { 1m, 2m, 4m, 5m, 10m })
+            if (factor * magnitud >= max) return factor * magnitud;
+        return 10m * magnitud;
+    }
+
+    static string Num(decimal v) => v.ToString(CultureInfo.InvariantCulture);
+}
+@{
+    ViewData["Title"] = "Dashboard";
+    var d = Model;
+    var maximo = MaximoLimpio(d.Meses.Max(m => m.Total));
+    var hayCobros = d.Meses.Any(m => m.Total > 0);
+    decimal? variacion = d.CobradoMesAnterior > 0 ? (d.CobradoMes - d.CobradoMesAnterior) / d.CobradoMesAnterior * 100m : null;
+}
+
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="small-box bg-info">
+        <div class="inner"><h3>@d.Activos</h3><p>Préstamos activos</p></div>
+        <svg class="icon" fill="currentColor" viewBox="0 0 24 24"><path d="M3 3h18v4H3V3Zm0 6h18v12H3V9Zm4 3v2h10v-2H7Z"/></svg>
+        <a asp-controller="Prestamos" asp-action="Index" class="small-box-footer">@d.Saldados saldado(s) &middot; Ver préstamos →</a>
+    </div>
+    <div class="small-box bg-success">
+        <div class="inner"><h3>@d.CobradoMes.ToString("N2")</h3><p>Cobrado en @Mes(d.Hoy)</p></div>
+        <svg class="icon" fill="currentColor" viewBox="0 0 24 24"><path d="M5 20V10h3v10H5Zm5.500 0V4h3v16h-3ZM16 20v-7h3v7h-3Z"/></svg>
+        <span class="small-box-footer !cursor-default hover:!bg-black/10">
+            @if (variacion is { } v) { <text>@(v >= 0 ? "▲" : "▼") @Math.Abs(v).ToString("0.#")% vs mes anterior</text> }
+            else { <text>Sin cobros el mes anterior</text> }
+        </span>
+    </div>
+    <div class="small-box bg-warning !text-slate-800">
+        <div class="inner"><h3>@d.Clientes</h3><p>Clientes registrados</p></div>
+        <svg class="icon" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.300 0-8 1.700-8 5v1h16v-1c0-3.300-4.700-5-8-5Z"/></svg>
+        <a asp-controller="Clientes" asp-action="Index" class="small-box-footer !text-slate-700">Ver clientes →</a>
+    </div>
+    <div class="small-box @(d.Atrasados > 0 ? "bg-danger" : "bg-slate-500")">
+        <div class="inner"><h3>@d.Atrasados</h3><p>Préstamos atrasados</p></div>
+        <svg class="icon" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm1 14h-2v-2h2v2Zm0-4h-2V8h2v4Z"/></svg>
+        <a asp-controller="Pagos" asp-action="Index" class="small-box-footer">Ir a cobranza →</a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div class="card card-primary lg:col-span-2">
+        <div class="card-header flex-wrap gap-2">
+            <h3 class="card-title">Cobros por mes</h3>
+            <ul class="viz-legend" aria-label="Leyenda">
+                <li><span class="viz-key" style="background:var(--viz-1)"></span>Interés</li>
+                <li><span class="viz-key" style="background:var(--viz-2)"></span>Capital</li>
+            </ul>
+        </div>
+        <div class="card-body">
+            @if (!hayCobros)
+            {
+                <p class="py-10 text-center text-slate-500">Aún no hay pagos registrados en los últimos 6 meses.</p>
+            }
+            else
+            {
+                <div class="viz" data-viz>
+                    <div class="viz-axis" aria-hidden="true">
+                        <span>@maximo.ToString("N0")</span>
+                        <span>@((maximo / 2).ToString("N0"))</span>
+                        <span>0</span>
+                    </div>
+                    <div class="viz-body">
+                        <div class="viz-plot">
+                            <div class="viz-grid" style="top:0"></div>
+                            <div class="viz-grid" style="top:50%"></div>
+                            <div class="viz-grid viz-baseline" style="top:100%"></div>
+                            <div class="viz-cols">
+                                @foreach (var m in d.Meses)
+                                {
+                                    var altura = m.Total / maximo * 100m;
+                                    <div class="viz-col" tabindex="0"
+                                         data-tip-title="@Mes(m.Mes)"
+                                         data-tip-interes="@m.Interes.ToString("N2")"
+                                         data-tip-capital="@m.Capital.ToString("N2")"
+                                         data-tip-total="@m.Total.ToString("N2")">
+                                        @if (m.Total > 0)
+                                        {
+                                            <div class="viz-stack" style="height:@Num(altura)%">
+                                                @if (m.Capital > 0)
+                                                {
+                                                    <div class="viz-seg rounded-t-[4px]" style="flex-grow:@Num(m.Capital);background:var(--viz-2)"></div>
+                                                }
+                                                @if (m.Interes > 0)
+                                                {
+                                                    <div class="viz-seg @(m.Capital == 0 ? "rounded-t-[4px]" : "")" style="flex-grow:@Num(m.Interes);background:var(--viz-1)"></div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="viz-labels">
+                            @foreach (var m in d.Meses)
+                            {
+                                <span>@MesesEs[m.Mes.Month - 1]</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <details class="mt-4 text-sm">
+                    <summary class="cursor-pointer text-slate-500 hover:text-slate-800">Ver como tabla</summary>
+                    <div class="mt-2 overflow-x-auto">
+                        <table class="table-admin">
+                            <thead><tr><th>Mes</th><th class="text-right">Interés</th><th class="text-right">Capital</th><th class="text-right">Total</th></tr></thead>
+                            <tbody>
+                                @foreach (var m in d.Meses)
+                                {
+                                    <tr>
+                                        <td>@Mes(m.Mes)</td>
+                                        <td class="text-right">@m.Interes.ToString("N2")</td>
+                                        <td class="text-right">@m.Capital.ToString("N2")</td>
+                                        <td class="text-right font-semibold">@m.Total.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            }
+        </div>
+    </div>
+
+    <div class="card card-success">
+        <div class="card-header"><h3 class="card-title">Cartera</h3></div>
+        <div class="card-body space-y-5">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Capital en la calle</div>
+                <div class="text-4xl font-semibold">@d.CapitalEnCalle.ToString("N2")</div>
+                <div class="text-xs text-slate-500">Saldo de capital de @d.Activos préstamo(s) activo(s)</div>
+            </div>
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Interés mensual esperado</div>
+                <div class="text-2xl font-semibold">@d.InteresMensualEsperado.ToString("N2")</div>
+                <div class="text-xs text-slate-500">Suma de la cuota vigente de cada préstamo</div>
+            </div>
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Interés pendiente de cobro</div>
+                <div class="text-2xl font-semibold @(d.InteresPendiente > 0 ? "text-danger" : "")">@d.InteresPendiente.ToString("N2")</div>
+                <div class="text-xs text-slate-500">Según las cuotas generadas hasta hoy</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div class="card card-danger">
+        <div class="card-header">
+            <h3 class="card-title">Préstamos atrasados</h3>
+            <a asp-controller="Pagos" asp-action="Index" class="text-sm">Ver cobranza</a>
+        </div>
+        <div class="card-body overflow-x-auto !p-0">
+            <table class="table-admin">
+                <thead>
+                    <tr><th>Préstamo</th><th>Cliente</th><th class="text-right">Interés pendiente</th><th class="text-right">Meses</th><th class="text-right">Días</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var x in d.TopAtrasados)
+                    {
+                        <tr>
+                            <td class="font-medium">#@x.Prestamo.Id</td>
+                            <td>@x.Prestamo.Cliente?.Nombre</td>
+                            <td class="text-right font-semibold text-danger">@x.Resumen.InteresPendiente.ToString("N2")</td>
+                            <td class="text-right">@x.Resumen.MesesAtraso</td>
+                            <td class="text-right">@x.Resumen.DiasAtraso</td>
+                            <td class="text-right"><a asp-controller="Pagos" asp-action="Create" asp-route-prestamoId="@x.Prestamo.Id" class="btn btn-success !px-2 !py-1">Cobrar</a></td>
+                        </tr>
+                    }
+                    @if (d.TopAtrasados.Count == 0)
+                    {
+                        <tr><td colspan="6" class="py-6 text-center text-slate-500">No hay préstamos atrasados.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Últimos pagos</h3>
+            <a asp-controller="Pagos" asp-action="Index" class="text-sm">Ver todos</a>
+        </div>
+        <div class="card-body overflow-x-auto !p-0">
+            <table class="table-admin">
+                <thead>
+                    <tr><th>Fecha</th><th>Cliente</th><th class="text-right">Monto</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in d.UltimosPagos)
+                    {
+                        <tr>
+                            <td>@p.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@p.Prestamo?.Cliente?.Nombre</td>
+                            <td class="text-right font-semibold">@p.Monto.ToString("N2")</td>
+                            <td class="text-right"><a asp-controller="Pagos" asp-action="Recibo" asp-route-id="@p.Id" class="btn btn-default !px-2 !py-1">Recibo</a></td>
+                        </tr>
+                    }
+                    @if (d.UltimosPagos.Count == 0)
+                    {
+                        <tr><td colspan="4" class="py-6 text-center text-slate-500">Todavía no se han registrado pagos.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,15 @@
+@model Prestamo
+@{
+    ViewData["Title"] = "Editar préstamo";
+    ViewData["Breadcrumb"] = new[] { ("Préstamos", (string?)Url.Action("Index")) };
+}
+
+<div class="card card-primary max-w-3xl">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <partial name="_Form" model="Model" />
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/prestamos.js" asp-append-version="true"></script>
+}

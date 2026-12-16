@@ -1,0 +1,18 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "";
+    var crumbs = ViewData["Breadcrumb"] as IEnumerable<(string Text, string? Url)> ?? Enumerable.Empty<(string, string?)>();
+}
+
+<div class="content-header">
+    <h1 class="content-title">@title</h1>
+    <ol class="breadcrumb">
+        <li><a asp-controller="Home" asp-action="Index">Inicio</a></li>
+        @foreach (var c in crumbs)
+        {
+            <li>
+                @if (c.Url is not null) { <a href="@c.Url">@c.Text</a> } else { @c.Text }
+            </li>
+        }
+        <li class="text-slate-700">@title</li>
+    </ol>
+</div>

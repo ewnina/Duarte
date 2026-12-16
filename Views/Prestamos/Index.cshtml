@@ -1,0 +1,71 @@
+@model IEnumerable<PrestamoConResumen>
+@{
+    ViewData["Title"] = "Préstamos";
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@error</div>
+}
+@if (TempData["Ok"] is string ok)
+{
+    <div class="mb-4 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@ok</div>
+}
+
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Listado de préstamos</h3>
+        <a asp-action="Create" class="btn btn-primary">Nuevo préstamo</a>
+    </div>
+    <div class="card-body overflow-x-auto !p-0">
+        <table class="table-admin">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th class="text-right">Monto</th>
+                    <th class="text-right">Interés</th>
+                    <th class="text-right">Cuota vigente</th>
+                    <th class="text-right">Saldo capital</th>
+                    <th class="text-right">Interés pendiente</th>
+                    <th>Estado</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in Model)
+                {
+                    var p = x.Prestamo;
+                    var r = x.Resumen;
+                    <tr>
+                        <td class="font-medium">@p.Id</td>
+                        <td>@p.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@p.Cliente?.Nombre</td>
+                        <td class="text-right">@p.Monto.ToString("N2")</td>
+                        <td class="text-right">@p.Interes.ToString("0.##")%</td>
+                        <td class="text-right">@r.CuotaVigente.ToString("N2")</td>
+                        <td class="text-right font-semibold">@r.SaldoCapital.ToString("N2")</td>
+                        <td class="text-right @(r.InteresPendiente > 0 ? "font-semibold text-danger" : "")">@r.InteresPendiente.ToString("N2")</td>
+                        <td><partial name="_EstadoBadge" model="r.Estado" /></td>
+                        <td>
+                            <div class="flex justify-end gap-1">
+                                <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-default !px-2 !py-1">Ver</a>
+                                <a asp-action="Pagare" asp-route-id="@p.Id" target="_blank" class="btn btn-default !px-2 !py-1">Pagaré</a>
+                                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-primary !px-2 !py-1">Editar</a>
+                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" data-confirm="¿Eliminar el préstamo #@p.Id?">
+                                    <button type="submit" class="btn btn-danger !px-2 !py-1">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="10" class="py-8 text-center text-slate-500">No hay préstamos registrados.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer text-sm text-slate-500">Total: @Model.Count()</div>
+</div>
