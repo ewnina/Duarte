@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Aplicación web ASP.NET Core MVC (.NET 10) para gestionar préstamos personales sin fecha de vencimiento: clientes, préstamos, cuotas de interés mensuales, pagos, recibos en impresora térmica/matriz de puntos (EPSON TM-U220), pagaré en PDF, reportes y dashboard. La interfaz y los textos están en español.
+Nombre visible de la app: **LMS (Loan Management System)**; el nombre técnico (carpeta, namespaces, servicio de Windows) sigue siendo `PrestamoEspecial`. Aplicación web ASP.NET Core MVC (.NET 10) para gestionar préstamos personales sin fecha de vencimiento: clientes, préstamos, cuotas de interés mensuales, pagos, recibos en impresora térmica/matriz de puntos (EPSON TM-U220), pagaré en PDF, reportes y dashboard. La interfaz y los textos están en español.
 
 ## Comandos
 

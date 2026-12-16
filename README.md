@@ -1,4 +1,6 @@
-# PrestamoEspecial
+# LMS (Loan Management System)
+
+Nombre técnico del proyecto: `PrestamoEspecial`.
 
 Aplicación web para gestionar préstamos personales **sin fecha de vencimiento**: el cliente paga el interés cada mes, puede abonar al capital cuando quiera, y el préstamo se mantiene vivo hasta que se salda.
 
@@ -149,7 +151,7 @@ Start-Service PrestamoEspecial        # iniciar
 Restart-Service PrestamoEspecial      # reiniciar (necesario tras cambiar appsettings.Production.json)
 ```
 
-También aparece como **Prestamo Especial** en `services.msc`. Los errores de arranque se registran en el **Visor de eventos → Registros de Windows → Aplicación** (origen `PrestamoEspecial`).
+También aparece como **LMS - Loan Management System** en `services.msc`. Los errores de arranque se registran en el **Visor de eventos → Registros de Windows → Aplicación** (origen `PrestamoEspecial`).
 
 ### 4. Puerto y acceso desde la red
 

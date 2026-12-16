@@ -24,8 +24,8 @@ if (Get-Service -Name $Nombre -ErrorAction SilentlyContinue) {
 $parametros = @{
     Name           = $Nombre
     BinaryPathName = "`"$exe`""
-    DisplayName    = "Prestamo Especial"
-    Description    = "Aplicacion web de gestion de prestamos (PrestamoEspecial)."
+    DisplayName    = "LMS - Loan Management System"
+    Description    = "Aplicacion web de gestion de prestamos (LMS, proyecto PrestamoEspecial)."
     StartupType    = "Automatic"
 }
 if ($Usuario) {

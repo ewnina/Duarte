@@ -26,9 +26,15 @@
 
         <div class="relative md:col-span-2" data-autocomplete data-url="@Url.Action("Buscar", "Clientes")">
             <label asp-for="ClienteId" class="form-label"></label>
-            <input type="text" class="form-control" data-ac-input autocomplete="off"
-                   placeholder="Escriba el nombre o teléfono del cliente..."
-                   value="@ViewData["ClienteNombre"]" />
+            <div class="relative">
+                <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true"
+                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+                <input type="text" class="form-control pl-9" data-ac-input autocomplete="off"
+                       placeholder="Buscar cliente por nombre, cédula o teléfono..."
+                       value="@ViewData["ClienteNombre"]" />
+            </div>
             <input type="hidden" asp-for="ClienteId" data-ac-id value="@(Model.ClienteId > 0 ? Model.ClienteId.ToString() : "")" />
             <ul class="ac-list" data-ac-list hidden></ul>
             <span asp-validation-for="ClienteId"></span>
