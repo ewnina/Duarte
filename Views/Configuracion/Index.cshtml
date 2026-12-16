@@ -1,8 +1,13 @@
 @model Configuracion
+@inject IWebHostEnvironment Entorno
 @{
     ViewData["Title"] = "Configuración";
 }
 
+@if (TempData["Error"] is string error)
+{
+    <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@error</div>
+}
 @if (TempData["Ok"] is string ok)
 {
     <div class="mb-4 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@ok</div>
@@ -103,3 +108,26 @@
         </div>
     </div>
 </form>
+
+@if (Entorno.IsDevelopment())
+{
+    <div class="card card-warning max-w-4xl">
+        <div class="card-header">
+            <h3 class="card-title">Datos de prueba</h3>
+            <span class="text-sm text-slate-500">Solo visible en modo Desarrollo</span>
+        </div>
+        <div class="card-body text-sm text-slate-600">
+            Crea 11 clientes con préstamos en todos los estados (al día, atrasados, etapa del 50%, saldado, sin cuotas) y su historial de pagos.
+            Los clientes quedan marcados con "DATOS DE PRUEBA" en <em>Dónde trabaja</em>; al borrarlos no se toca ningún otro dato.
+        </div>
+        <div class="card-footer flex justify-end gap-2">
+            <form asp-controller="DatosPrueba" asp-action="Borrar" method="post"
+                  data-confirm="¿Borrar los clientes, préstamos y pagos de prueba?">
+                <button type="submit" class="btn btn-danger">Borrar datos de prueba</button>
+            </form>
+            <form asp-controller="DatosPrueba" asp-action="Generar" method="post">
+                <button type="submit" class="btn btn-primary">Generar datos de prueba</button>
+            </form>
+        </div>
+    </div>
+}

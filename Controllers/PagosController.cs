@@ -8,7 +8,7 @@ namespace PrestamoEspecial.Controllers;
 
 public class PagosController(AppDbContext db, CuentaPrestamoService cuentas, ReciboService recibos) : Controller
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? q, int pagina = 1, int tamano = Paginado<Pago>.TamanoPorDefecto)
     {
         var prestamos = await db.Prestamos.AsNoTracking()
             .Include(p => p.Cliente).Include(p => p.Cuotas).Include(p => p.Pagos)
@@ -22,12 +22,31 @@ public class PagosController(AppDbContext db, CuentaPrestamoService cuentas, Rec
             .ThenBy(x => x.Prestamo.Id)
             .ToList();
 
+        q = q?.Trim();
+        var filtrados = activos;
+        if (!string.IsNullOrEmpty(q))
+        {
+            var texto = Normalizar(q);
+            var numero = int.TryParse(q.TrimStart('#').Trim(), out var n) ? n : (int?)null;
+            filtrados = activos
+                .Where(x => x.Prestamo.Id == numero || Normalizar(x.Prestamo.Cliente?.Nombre ?? "").Contains(texto))
+                .ToList();
+        }
+        ViewData["q"] = q;
+        ViewData["Filtrados"] = filtrados;
+        ViewData["Pagina"] = Paginado<PrestamoConResumen>.De(filtrados, pagina, tamano);
+
         ViewData["Recientes"] = (await db.Pagos.AsNoTracking().Include(p => p.Prestamo!).ThenInclude(p => p.Cliente)
             .ToListAsync())
             .OrderByDescending(p => p.Fecha).ThenByDescending(p => p.Id).Take(15).ToList();
 
         return View(activos);
     }
+
+    private static string Normalizar(string s) =>
+        new string(s.Normalize(System.Text.NormalizationForm.FormD)
+            .Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+            .ToArray()).ToLowerInvariant();
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ActualizarCuotas()

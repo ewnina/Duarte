@@ -21,6 +21,7 @@ builder.Services.AddScoped<PrestamoEspecial.Services.ReciboService>();
 builder.Services.AddScoped<PrestamoEspecial.Services.DashboardService>();
 builder.Services.AddScoped<PrestamoEspecial.Services.ConfiguracionService>();
 builder.Services.AddScoped<PrestamoEspecial.Services.PagareService>();
+builder.Services.AddScoped<PrestamoEspecial.Services.DatosPruebaService>();
 
 var app = builder.Build();
 

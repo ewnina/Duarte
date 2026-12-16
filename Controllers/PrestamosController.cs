@@ -8,12 +8,13 @@ namespace PrestamoEspecial.Controllers;
 
 public class PrestamosController(AppDbContext db, CuentaPrestamoService cuentas, PagareService pagares, ConfiguracionService configuracion) : Controller
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int pagina = 1, int tamano = Paginado<Prestamo>.TamanoPorDefecto)
     {
         var prestamos = await db.Prestamos.AsNoTracking()
             .Include(p => p.Cliente).Include(p => p.Cuotas).Include(p => p.Pagos)
             .OrderByDescending(p => p.Id).ToListAsync();
-        return View(prestamos.Select(p => new PrestamoConResumen(p, CuentaPrestamoService.Resumir(p))).ToList());
+        var filas = prestamos.Select(p => new PrestamoConResumen(p, CuentaPrestamoService.Resumir(p))).ToList();
+        return View(Paginado<PrestamoConResumen>.De(filas, pagina, tamano));
     }
 
     public async Task<IActionResult> Details(int? id)

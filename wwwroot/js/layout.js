@@ -47,6 +47,10 @@
         if (e.target.closest && e.target.closest('[data-print]')) window.print();
     });
 
+    if (document.querySelector('[data-autoprint]')) {
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    }
+
     document.addEventListener('submit', function (e) {
         var msg = e.target.getAttribute && e.target.getAttribute('data-confirm');
         if (msg && !confirm(msg)) e.preventDefault();

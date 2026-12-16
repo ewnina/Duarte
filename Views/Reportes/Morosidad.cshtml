@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Morosidad";
     ViewData["Breadcrumb"] = new[] { ("Reportes", (string?)null) };
+    var pag = (Paginado<PrestamoConResumen>)ViewData["Pagina"]!;
 
     var rangos = new (string Nombre, Func<PrestamoConResumen, bool> Filtro)[]
     {
@@ -10,6 +11,8 @@
         ("3 meses o más", x => x.Resumen.MesesAtraso >= 3),
     };
 }
+
+@if (ViewData["AutoImprimir"] is true) { <div data-autoprint></div> }
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
     @foreach (var (nombre, filtro) in rangos)
@@ -33,7 +36,7 @@
             <p class="text-sm text-slate-500">Ordenados por días de atraso &middot; Generado el @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
         </div>
         <div class="no-print flex gap-2">
-            <button type="button" class="btn btn-default" data-print>Imprimir</button>
+            <a asp-action="Morosidad" asp-route-tamano="0" asp-route-imprimir="true" class="btn btn-default">Imprimir</a>
             <a asp-action="MorosidadCsv" class="btn btn-primary">Exportar CSV</a>
         </div>
     </div>
@@ -53,7 +56,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var x in Model)
+                @foreach (var x in pag.Items)
                 {
                     var c = x.Prestamo.Cliente;
                     <tr>
@@ -77,7 +80,7 @@
             {
                 <tfoot>
                     <tr class="border-t-2 border-slate-300 font-semibold">
-                        <td colspan="5" class="px-3 py-2">Totales (@Model.Count)</td>
+                        <td colspan="5" class="px-3 py-2">Totales del reporte (@Model.Count)</td>
                         <td class="px-3 py-2 text-right">@Model.Sum(x => x.Resumen.InteresPendiente).ToString("N2")</td>
                         <td class="px-3 py-2 text-right">@Model.Sum(x => x.Resumen.SaldoCapital).ToString("N2")</td>
                         <td colspan="2"></td>
@@ -86,5 +89,8 @@
             }
         </table>
     </div>
-    <div class="card-footer text-sm text-slate-500">Basado en las cuotas generadas. Pulse "Actualizar cuotas" en Pagos para incluir los meses recién vencidos.</div>
+    <div class="card-footer space-y-2">
+        <partial name="_Paginacion" model="(IPaginacion)pag" />
+        <div class="text-sm text-slate-500">Basado en las cuotas generadas. Pulse "Actualizar cuotas" en Pagos para incluir los meses recién vencidos.</div>
+    </div>
 </div>

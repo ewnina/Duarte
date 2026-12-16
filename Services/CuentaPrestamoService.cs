@@ -72,11 +72,11 @@ public class CuentaPrestamoService(AppDbContext db)
         db.Prestamos.Include(p => p.Cliente).Include(p => p.Cuotas).Include(p => p.Pagos)
             .FirstOrDefaultAsync(p => p.Id == prestamoId);
 
-    public async Task<int> GenerarCuotasAsync(int prestamoId)
+    public async Task<int> GenerarCuotasAsync(int prestamoId, DateOnly? hasta = null)
     {
         var p = await CargarAsync(prestamoId);
         if (p is null) return 0;
-        var creadas = Generar(p);
+        var creadas = Generar(p, hasta);
         await db.SaveChangesAsync();
         return creadas;
     }
@@ -84,12 +84,12 @@ public class CuentaPrestamoService(AppDbContext db)
     public async Task<int> ActualizarTodasAsync()
     {
         var prestamos = await db.Prestamos.Include(p => p.Cuotas).Include(p => p.Pagos).ToListAsync();
-        var total = prestamos.Sum(Generar);
+        var total = prestamos.Sum(p => Generar(p));
         await db.SaveChangesAsync();
         return total;
     }
 
-    public async Task<(Pago? Pago, string? Error)> RegistrarPagoAsync(int prestamoId, DateOnly fecha, decimal monto, string? nota)
+    public async Task<(Pago? Pago, string? Error)> RegistrarPagoAsync(int prestamoId, DateOnly fecha, decimal monto, string? nota, DateOnly? generarHasta = null)
     {
         var p = await CargarAsync(prestamoId);
         if (p is null) return (null, "El préstamo no existe.");
@@ -97,7 +97,7 @@ public class CuentaPrestamoService(AppDbContext db)
         if (fecha < p.Fecha) return (null, "La fecha del pago no puede ser anterior a la fecha del préstamo.");
         if (fecha > Hoy) return (null, "La fecha del pago no puede ser futura.");
 
-        Generar(p);
+        Generar(p, generarHasta);
         var maximo = Resumir(p).TotalParaSaldar;
         var pago = new Pago { PrestamoId = p.Id, Fecha = fecha, Monto = monto, Nota = nota };
         p.Pagos.Add(pago);
@@ -130,10 +130,10 @@ public class CuentaPrestamoService(AppDbContext db)
         return true;
     }
 
-    private static int Generar(Prestamo p)
+    private static int Generar(Prestamo p, DateOnly? hasta = null)
     {
         if (p.Cuota <= 0) return 0;
-        var hoy = Hoy;
+        var hoy = hasta ?? Hoy;
         var n = p.Cuotas.Count == 0 ? 0 : p.Cuotas.Max(c => c.Numero);
         var creadas = 0;
         while (true)

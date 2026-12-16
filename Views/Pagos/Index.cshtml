@@ -3,6 +3,9 @@
     ViewData["Title"] = "Pagos";
     var recientes = ViewData["Recientes"] as List<Pago> ?? [];
     var atrasados = Model.Count(x => x.Resumen.Estado == EstadoPrestamo.Atrasado);
+    var q = ViewData["q"] as string;
+    var filtrados = ViewData["Filtrados"] as List<PrestamoConResumen> ?? Model;
+    var pag = (Paginado<PrestamoConResumen>)ViewData["Pagina"]!;
 }
 
 @if (TempData["Error"] is string error)
@@ -32,7 +35,16 @@
 <div class="card card-primary">
     <div class="card-header flex-wrap gap-2">
         <h3 class="card-title">Cobranza</h3>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <form method="get" asp-action="Index" class="flex gap-2">
+                @if (pag.Tamano != Paginado<Pago>.TamanoPorDefecto) { <input type="hidden" name="tamano" value="@pag.Tamano" /> }
+                <input name="q" value="@q" class="form-control w-64" placeholder="Buscar cliente o N° de préstamo" autocomplete="off" autofocus />
+                <button type="submit" class="btn btn-default">Buscar</button>
+                @if (!string.IsNullOrEmpty(q))
+                {
+                    <a asp-action="Index" class="btn btn-default">Limpiar</a>
+                }
+            </form>
             <form asp-action="ProbarImpresora" method="post">
                 <button type="submit" class="btn btn-default">Probar impresora</button>
             </form>
@@ -56,7 +68,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var x in Model)
+                @foreach (var x in pag.Items)
                 {
                     var r = x.Resumen;
                     <tr>
@@ -75,14 +87,20 @@
                         </td>
                     </tr>
                 }
-                @if (Model.Count == 0)
+                @if (filtrados.Count == 0)
                 {
-                    <tr><td colspan="8" class="py-8 text-center text-slate-500">No hay préstamos activos.</td></tr>
+                    <tr><td colspan="8" class="py-8 text-center text-slate-500">@(string.IsNullOrEmpty(q) ? "No hay préstamos activos." : $"Sin resultados para \"{q}\".")</td></tr>
                 }
             </tbody>
         </table>
     </div>
-    <div class="card-footer text-sm text-slate-500">Las cuotas se generan al pulsar "Actualizar cuotas". Úselo una vez al día.</div>
+    <div class="card-footer space-y-2">
+        <partial name="_Paginacion" model="(IPaginacion)pag" />
+        <div class="text-sm text-slate-500">
+            @if (!string.IsNullOrEmpty(q)) { <text>Filtrado: @filtrados.Count de @Model.Count préstamo(s) activos &middot; </text> }
+            Las cuotas se generan al pulsar "Actualizar cuotas". Úselo una vez al día.
+        </div>
+    </div>
 </div>
 
 <div class="card">

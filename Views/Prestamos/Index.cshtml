@@ -1,4 +1,4 @@
-@model IEnumerable<PrestamoConResumen>
+@model Paginado<PrestamoConResumen>
 @{
     ViewData["Title"] = "Préstamos";
 }
@@ -34,7 +34,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var x in Model)
+                @foreach (var x in Model.Items)
                 {
                     var p = x.Prestamo;
                     var r = x.Resumen;
@@ -60,12 +60,12 @@
                         </td>
                     </tr>
                 }
-                @if (!Model.Any())
+                @if (Model.Total == 0)
                 {
                     <tr><td colspan="10" class="py-8 text-center text-slate-500">No hay préstamos registrados.</td></tr>
                 }
             </tbody>
         </table>
     </div>
-    <div class="card-footer text-sm text-slate-500">Total: @Model.Count()</div>
+    <div class="card-footer"><partial name="_Paginacion" model="(IPaginacion)Model" /></div>
 </div>

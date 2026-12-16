@@ -1,13 +1,15 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
+using PrestamoEspecial.Models;
 using PrestamoEspecial.Services;
 
 namespace PrestamoEspecial.Controllers;
 
 public class ReportesController(CuentaPrestamoService cuentas) : Controller
 {
-    public async Task<IActionResult> Cartera() => View(await CarteraAsync());
+    public async Task<IActionResult> Cartera(int pagina = 1, int tamano = Paginado<Prestamo>.TamanoPorDefecto, bool imprimir = false) =>
+        VistaPaginada(await CarteraAsync(), pagina, tamano, imprimir);
 
     public async Task<IActionResult> CarteraCsv()
     {
@@ -22,7 +24,15 @@ public class ReportesController(CuentaPrestamoService cuentas) : Controller
             filas);
     }
 
-    public async Task<IActionResult> Morosidad() => View(await MorososAsync());
+    public async Task<IActionResult> Morosidad(int pagina = 1, int tamano = Paginado<Prestamo>.TamanoPorDefecto, bool imprimir = false) =>
+        VistaPaginada(await MorososAsync(), pagina, tamano, imprimir);
+
+    private ViewResult VistaPaginada(List<PrestamoConResumen> datos, int pagina, int tamano, bool imprimir)
+    {
+        ViewData["Pagina"] = Paginado<PrestamoConResumen>.De(datos, pagina, imprimir ? 0 : tamano);
+        ViewData["AutoImprimir"] = imprimir;
+        return View(datos);
+    }
 
     public async Task<IActionResult> MorosidadCsv()
     {

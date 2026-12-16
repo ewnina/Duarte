@@ -4,7 +4,10 @@
     ViewData["Breadcrumb"] = new[] { ("Reportes", (string?)null) };
     var capital = Model.Sum(x => x.Resumen.SaldoCapital);
     var original = Model.Sum(x => x.Prestamo.Monto);
+    var pag = (Paginado<PrestamoConResumen>)ViewData["Pagina"]!;
 }
+
+@if (ViewData["AutoImprimir"] is true) { <div data-autoprint></div> }
 
 <div class="card card-primary">
     <div class="card-header flex-wrap gap-2">
@@ -13,7 +16,7 @@
             <p class="text-sm text-slate-500">Préstamos con saldo o interés pendiente &middot; Generado el @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
         </div>
         <div class="no-print flex gap-2">
-            <button type="button" class="btn btn-default" data-print>Imprimir</button>
+            <a asp-action="Cartera" asp-route-tamano="0" asp-route-imprimir="true" class="btn btn-default">Imprimir</a>
             <a asp-action="CarteraCsv" class="btn btn-primary">Exportar CSV</a>
         </div>
     </div>
@@ -33,7 +36,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var x in Model)
+                @foreach (var x in pag.Items)
                 {
                     var r = x.Resumen;
                     <tr>
@@ -57,7 +60,7 @@
             {
                 <tfoot>
                     <tr class="border-t-2 border-slate-300 font-semibold">
-                        <td colspan="3" class="px-3 py-2">Totales (@Model.Count)</td>
+                        <td colspan="3" class="px-3 py-2">Totales del reporte (@Model.Count)</td>
                         <td class="px-3 py-2 text-right">@original.ToString("N2")</td>
                         <td class="px-3 py-2 text-right">@capital.ToString("N2")</td>
                         <td></td>
@@ -69,4 +72,5 @@
             }
         </table>
     </div>
+    <div class="card-footer"><partial name="_Paginacion" model="(IPaginacion)pag" /></div>
 </div>

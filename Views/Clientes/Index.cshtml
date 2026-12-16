@@ -1,4 +1,4 @@
-@model IEnumerable<Cliente>
+@model Paginado<Cliente>
 @{
     ViewData["Title"] = "Clientes";
     var q = ViewData["q"] as string;
@@ -18,6 +18,7 @@
         <h3 class="card-title">Listado de clientes</h3>
         <div class="flex flex-wrap items-center gap-2">
             <form method="get" class="flex gap-2">
+                @if (Model.Tamano != Paginado<Cliente>.TamanoPorDefecto) { <input type="hidden" name="tamano" value="@Model.Tamano" /> }
                 <input name="q" value="@q" class="form-control w-56" placeholder="Buscar nombre, cédula o teléfono" />
                 <button type="submit" class="btn btn-default">Buscar</button>
             </form>
@@ -38,7 +39,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var c in Model)
+                @foreach (var c in Model.Items)
                 {
                     <tr>
                         <td class="font-medium">@c.Nombre</td>
@@ -58,12 +59,12 @@
                         </td>
                     </tr>
                 }
-                @if (!Model.Any())
+                @if (Model.Total == 0)
                 {
                     <tr><td colspan="7" class="py-8 text-center text-slate-500">No hay clientes registrados.</td></tr>
                 }
             </tbody>
         </table>
     </div>
-    <div class="card-footer text-sm text-slate-500">Total: @Model.Count()</div>
+    <div class="card-footer"><partial name="_Paginacion" model="(IPaginacion)Model" /></div>
 </div>

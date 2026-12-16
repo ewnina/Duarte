@@ -7,7 +7,7 @@ namespace PrestamoEspecial.Controllers;
 
 public class ClientesController(AppDbContext db) : Controller
 {
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? q, int pagina = 1, int tamano = Paginado<Cliente>.TamanoPorDefecto)
     {
         var query = db.Clientes.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(q))
@@ -19,7 +19,7 @@ public class ClientesController(AppDbContext db) : Controller
                 || EF.Functions.Like(c.Telefono2, $"%{q}%"));
         }
         ViewData["q"] = q;
-        return View(await query.OrderBy(c => c.Nombre).ToListAsync());
+        return View(await Paginado<Cliente>.DeAsync(query.OrderBy(c => c.Nombre).ThenBy(c => c.Id), pagina, tamano));
     }
 
     [HttpGet]

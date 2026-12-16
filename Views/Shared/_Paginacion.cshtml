@@ -1,0 +1,58 @@
+@model IPaginacion
+@using Microsoft.AspNetCore.WebUtilities
+@{
+    var ruta = Context.Request.Path.Value ?? "/";
+    var excluidas = new[] { "pagina", "tamano", "imprimir" };
+    var baseQuery = Context.Request.Query
+        .Where(kv => !excluidas.Contains(kv.Key, StringComparer.OrdinalIgnoreCase))
+        .ToDictionary(kv => kv.Key, kv => (string?)kv.Value.ToString());
+
+    string Enlace(int pagina, int? tamano = null)
+    {
+        var t = tamano ?? Model.Tamano;
+        var q = new Dictionary<string, string?>(baseQuery);
+        if (t != Paginado<object>.TamanoPorDefecto) q["tamano"] = t.ToString();
+        if (pagina > 1 && t > 0) q["pagina"] = pagina.ToString();
+        return QueryHelpers.AddQueryString(ruta, q);
+    }
+
+    var paginas = new SortedSet<int> { 1, Model.TotalPaginas };
+    for (var i = Model.Pagina - 2; i <= Model.Pagina + 2; i++)
+        if (i >= 1 && i <= Model.TotalPaginas) paginas.Add(i);
+}
+
+<div class="no-print flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+    <div>
+        @if (Model.Total == 0) { <span>Sin registros</span> }
+        else { <span>Mostrando <strong>@Model.Desde</strong>–<strong>@Model.Hasta</strong> de <strong>@Model.Total</strong></span> }
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-1">
+            <span class="mr-1 text-slate-500">Por página:</span>
+            @foreach (var t in Paginado<object>.Tamanos)
+            {
+                <a href="@Enlace(1, t)" class="pager-btn @(Model.Tamano == t ? "pager-active" : "")">@(t == 0 ? "Todos" : t.ToString())</a>
+            }
+        </div>
+
+        @if (Model.TotalPaginas > 1)
+        {
+            <nav class="flex items-center gap-1" aria-label="Paginación">
+                @if (Model.Pagina > 1) { <a href="@Enlace(Model.Pagina - 1)" class="pager-btn" aria-label="Anterior">‹</a> }
+                else { <span class="pager-btn pager-off">‹</span> }
+
+                @{ var anterior = 0; }
+                @foreach (var p in paginas)
+                {
+                    if (p - anterior > 1) { <span class="px-1 text-slate-400">…</span> }
+                    <a href="@Enlace(p)" class="pager-btn @(p == Model.Pagina ? "pager-active" : "")" @(p == Model.Pagina ? "aria-current=page" : "")>@p</a>
+                    anterior = p;
+                }
+
+                @if (Model.Pagina < Model.TotalPaginas) { <a href="@Enlace(Model.Pagina + 1)" class="pager-btn" aria-label="Siguiente">›</a> }
+                else { <span class="pager-btn pager-off">›</span> }
+            </nav>
+        }
+    </div>
+</div>

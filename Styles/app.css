@@ -196,6 +196,13 @@
   .viz-tip-label { @apply text-slate-500; }
   .viz-tip-total { @apply mt-1 border-t border-slate-200 pt-1 text-xs text-slate-500; }
 
+  .pager-btn {
+    @apply inline-flex min-w-8 items-center justify-center rounded border border-slate-300 bg-white px-2 py-1
+           text-sm text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900;
+  }
+  .pager-active { @apply border-brand bg-brand text-white hover:bg-brand-dark hover:text-white; }
+  .pager-off { @apply cursor-default text-slate-300 hover:bg-white hover:text-slate-300; }
+
   .field-validation-error { @apply mt-1 block text-xs text-danger; }
   .input-validation-error { @apply border-danger; }
   .validation-summary-errors { @apply rounded border border-red-200 bg-red-50 px-4 py-2; }
