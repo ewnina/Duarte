@@ -3,22 +3,27 @@
 <div asp-validation-summary="ModelOnly" class="mb-3 text-sm text-danger"></div>
 <input type="hidden" asp-for="Id" />
 
-<div class="card-body">
-    <h4 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Datos del cliente</h4>
+<div class="card-body" data-tabs>
+    <div role="tablist" class="mb-5 flex gap-1 border-b border-slate-200">
+        <button type="button" role="tab" class="tab-btn" data-tab="cliente" aria-selected="true">Datos del cliente</button>
+        <button type="button" role="tab" class="tab-btn" data-tab="vehiculo" aria-selected="false">Vehículo en garantía</button>
+    </div>
+
+    <div data-tab-panel="cliente">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="md:col-span-2">
             <label asp-for="Nombre" class="form-label"></label>
             <input asp-for="Nombre" class="form-control" autofocus />
             <span asp-validation-for="Nombre"></span>
         </div>
-        <div class="md:col-span-2">
+        <div>
             <label asp-for="Cedula" class="form-label"></label>
-            <input asp-for="Cedula" class="form-control md:max-w-xs" placeholder="000-0000000-0" inputmode="numeric" />
+            <input asp-for="Cedula" class="form-control" placeholder="000-0000000-0" inputmode="numeric" />
             <span asp-validation-for="Cedula"></span>
         </div>
-        <div class="md:col-span-2">
+        <div>
             <label asp-for="EstadoCivil" class="form-label"></label>
-            <select asp-for="EstadoCivil" class="form-control md:max-w-xs">
+            <select asp-for="EstadoCivil" class="form-control">
                 <option value="">—</option>
                 <option>Soltero(a)</option>
                 <option>Casado(a)</option>
@@ -55,7 +60,32 @@
         </div>
     </div>
 
-    <h4 class="mb-3 mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">Vehículo en garantía</h4>
+    <h4 class="mb-3 mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">Referencias</h4>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+            <label asp-for="Referencia1" class="form-label"></label>
+            <input asp-for="Referencia1" class="form-control" />
+            <span asp-validation-for="Referencia1"></span>
+        </div>
+        <div>
+            <label asp-for="TelefonoRef1" class="form-label"></label>
+            <input asp-for="TelefonoRef1" class="form-control" />
+            <span asp-validation-for="TelefonoRef1"></span>
+        </div>
+        <div>
+            <label asp-for="Referencia2" class="form-label"></label>
+            <input asp-for="Referencia2" class="form-control" />
+            <span asp-validation-for="Referencia2"></span>
+        </div>
+        <div>
+            <label asp-for="TelefonoRef2" class="form-label"></label>
+            <input asp-for="TelefonoRef2" class="form-control" />
+            <span asp-validation-for="TelefonoRef2"></span>
+        </div>
+    </div>
+    </div>
+
+    <div data-tab-panel="vehiculo" hidden>
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
             <label asp-for="VehiculoTipo" class="form-label"></label>
@@ -98,29 +128,6 @@
             <span asp-validation-for="VehiculoMatricula"></span>
         </div>
     </div>
-
-    <h4 class="mb-3 mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">Referencias</h4>
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-            <label asp-for="Referencia1" class="form-label"></label>
-            <input asp-for="Referencia1" class="form-control" />
-            <span asp-validation-for="Referencia1"></span>
-        </div>
-        <div>
-            <label asp-for="TelefonoRef1" class="form-label"></label>
-            <input asp-for="TelefonoRef1" class="form-control" />
-            <span asp-validation-for="TelefonoRef1"></span>
-        </div>
-        <div>
-            <label asp-for="Referencia2" class="form-label"></label>
-            <input asp-for="Referencia2" class="form-control" />
-            <span asp-validation-for="Referencia2"></span>
-        </div>
-        <div>
-            <label asp-for="TelefonoRef2" class="form-label"></label>
-            <input asp-for="TelefonoRef2" class="form-control" />
-            <span asp-validation-for="TelefonoRef2"></span>
-        </div>
     </div>
 </div>
 

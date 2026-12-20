@@ -13,32 +13,47 @@
         ("Dirección", Model.Direccion),
         ("Dónde trabaja", Model.DondeTrabaja),
         ("Próximo a", Model.ProximoA),
-        ("Vehículo: tipo", Model.VehiculoTipo),
-        ("Vehículo: marca", Model.VehiculoMarca),
-        ("Vehículo: modelo", Model.VehiculoModelo),
-        ("Vehículo: color", Model.VehiculoColor),
-        ("Vehículo: año", Model.VehiculoAnio),
-        ("Vehículo: chasis No.", Model.VehiculoChasis),
-        ("Vehículo: placa y registro No.", Model.VehiculoPlaca),
-        ("Vehículo: matrícula No.", Model.VehiculoMatricula),
         ("Referencia 1", Model.Referencia1),
         ("Teléfono ref. 1", Model.TelefonoRef1),
         ("Referencia 2", Model.Referencia2),
         ("Teléfono ref. 2", Model.TelefonoRef2),
     };
+
+    var vehiculo = new (string Label, string? Valor)[]
+    {
+        ("Tipo de vehículo", Model.VehiculoTipo),
+        ("Marca", Model.VehiculoMarca),
+        ("Modelo", Model.VehiculoModelo),
+        ("Color", Model.VehiculoColor),
+        ("Año", Model.VehiculoAnio),
+        ("Chasis No.", Model.VehiculoChasis),
+        ("Placa y registro No.", Model.VehiculoPlaca),
+        ("Matrícula No.", Model.VehiculoMatricula),
+    };
+
+    var paneles = new[] { ("cliente", campos), ("vehiculo", vehiculo) };
 }
 
 <div class="card card-primary max-w-4xl">
-    <div class="card-body">
-        <dl class="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
-            @foreach (var (label, valor) in campos)
-            {
-                <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">@label</dt>
-                    <dd class="mt-0.5">@(string.IsNullOrWhiteSpace(valor) ? "—" : valor)</dd>
-                </div>
-            }
-        </dl>
+    <div class="card-body" data-tabs>
+        <div role="tablist" class="mb-5 flex gap-1 border-b border-slate-200">
+            <button type="button" role="tab" class="tab-btn" data-tab="cliente" aria-selected="true">Datos del cliente</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="vehiculo" aria-selected="false">Vehículo en garantía</button>
+        </div>
+        @foreach (var (nombre, lista) in paneles)
+        {
+            <div data-tab-panel="@nombre" hidden="@(nombre != "cliente")">
+                <dl class="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
+                    @foreach (var (label, valor) in lista)
+                    {
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">@label</dt>
+                            <dd class="mt-0.5">@(string.IsNullOrWhiteSpace(valor) ? "—" : valor)</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+        }
     </div>
     <div class="card-footer flex justify-end gap-2">
         <a asp-action="Index" class="btn btn-default">Volver</a>

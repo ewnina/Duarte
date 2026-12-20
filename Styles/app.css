@@ -149,7 +149,9 @@
   .form-control {
     @apply block w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700
            focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+    height: 30px;
   }
+  textarea.form-control { height: auto; }
 
   .ac-list {
     @apply absolute left-0 right-0 z-30 mt-1 max-h-60 overflow-y-auto rounded border border-slate-200 bg-white shadow-lg;
@@ -203,6 +205,8 @@
   .pager-active { @apply border-brand bg-brand text-white hover:bg-brand-dark hover:text-white; }
   .pager-off { @apply cursor-default text-slate-300 hover:bg-white hover:text-slate-300; }
 
+  .tab-btn { @apply -mb-px border-b-2 border-transparent px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-800; }
+  .tab-btn[aria-selected="true"] { @apply border-brand text-brand; }
   .field-validation-error { @apply mt-1 block text-xs text-danger; }
   .input-validation-error { @apply border-danger; }
   .validation-summary-errors { @apply rounded border border-red-200 bg-red-50 px-4 py-2; }

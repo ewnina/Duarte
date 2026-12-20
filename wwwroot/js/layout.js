@@ -59,6 +59,30 @@
         }
     });
 
+    function mostrarTab(contenedor, nombre) {
+        contenedor.querySelectorAll('[data-tab]').forEach(function (b) {
+            b.setAttribute('aria-selected', b.getAttribute('data-tab') === nombre ? 'true' : 'false');
+        });
+        contenedor.querySelectorAll('[data-tab-panel]').forEach(function (p) {
+            p.hidden = p.getAttribute('data-tab-panel') !== nombre;
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-tab]');
+        if (btn) mostrarTab(btn.closest('[data-tabs]'), btn.getAttribute('data-tab'));
+    });
+
+    document.querySelectorAll('[data-tabs]').forEach(function (c) {
+        var conError = c.querySelector('[data-tab-panel] .input-validation-error');
+        if (conError) mostrarTab(c, conError.closest('[data-tab-panel]').getAttribute('data-tab-panel'));
+    });
+
+    document.addEventListener('invalid', function (e) {
+        var panel = e.target.closest && e.target.closest('[data-tab-panel]');
+        if (panel && panel.hidden) mostrarTab(panel.closest('[data-tabs]'), panel.getAttribute('data-tab-panel'));
+    }, true);
+
     if (document.querySelector('[data-autoprint]')) {
         window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
     }
