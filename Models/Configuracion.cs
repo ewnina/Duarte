@@ -57,7 +57,7 @@ public class Configuracion
     [Display(Name = "Incluir firmas de testigos")]
     public bool PagareTestigos { get; set; } = true;
 
-    [Display(Name = "Incluir legalización notarial")]
+    [Display(Name = "Incluir firma del notario")]
     public bool PagareNotario { get; set; } = true;
 
     [Required(ErrorMessage = "El nombre de la impresora es obligatorio")]

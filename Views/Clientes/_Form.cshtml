@@ -16,6 +16,18 @@
             <input asp-for="Cedula" class="form-control md:max-w-xs" placeholder="000-0000000-0" inputmode="numeric" />
             <span asp-validation-for="Cedula"></span>
         </div>
+        <div class="md:col-span-2">
+            <label asp-for="EstadoCivil" class="form-label"></label>
+            <select asp-for="EstadoCivil" class="form-control md:max-w-xs">
+                <option value="">—</option>
+                <option>Soltero(a)</option>
+                <option>Casado(a)</option>
+                <option>Unión libre</option>
+                <option>Divorciado(a)</option>
+                <option>Viudo(a)</option>
+            </select>
+            <span asp-validation-for="EstadoCivil"></span>
+        </div>
         <div>
             <label asp-for="Telefono1" class="form-label"></label>
             <input asp-for="Telefono1" class="form-control" />
@@ -40,6 +52,50 @@
             <label asp-for="ProximoA" class="form-label"></label>
             <input asp-for="ProximoA" class="form-control" />
             <span asp-validation-for="ProximoA"></span>
+        </div>
+    </div>
+
+    <h4 class="mb-3 mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">Vehículo en garantía</h4>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+            <label asp-for="VehiculoTipo" class="form-label"></label>
+            <input asp-for="VehiculoTipo" class="form-control" placeholder="Carro, jeepeta, motor..." />
+            <span asp-validation-for="VehiculoTipo"></span>
+        </div>
+        <div>
+            <label asp-for="VehiculoMarca" class="form-label"></label>
+            <input asp-for="VehiculoMarca" class="form-control" />
+            <span asp-validation-for="VehiculoMarca"></span>
+        </div>
+        <div>
+            <label asp-for="VehiculoModelo" class="form-label"></label>
+            <input asp-for="VehiculoModelo" class="form-control" />
+            <span asp-validation-for="VehiculoModelo"></span>
+        </div>
+        <div>
+            <label asp-for="VehiculoColor" class="form-label"></label>
+            <input asp-for="VehiculoColor" class="form-control" />
+            <span asp-validation-for="VehiculoColor"></span>
+        </div>
+        <div>
+            <label asp-for="VehiculoAnio" class="form-label"></label>
+            <input asp-for="VehiculoAnio" class="form-control" inputmode="numeric" />
+            <span asp-validation-for="VehiculoAnio"></span>
+        </div>
+        <div>
+            <label asp-for="VehiculoChasis" class="form-label"></label>
+            <input asp-for="VehiculoChasis" class="form-control" />
+            <span asp-validation-for="VehiculoChasis"></span>
+        </div>
+        <div>
+            <label asp-for="VehiculoPlaca" class="form-label"></label>
+            <input asp-for="VehiculoPlaca" class="form-control" />
+            <span asp-validation-for="VehiculoPlaca"></span>
+        </div>
+        <div>
+            <label asp-for="VehiculoMatricula" class="form-label"></label>
+            <input asp-for="VehiculoMatricula" class="form-control" />
+            <span asp-validation-for="VehiculoMatricula"></span>
         </div>
     </div>
 

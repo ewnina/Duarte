@@ -14,7 +14,7 @@ Construida con ASP.NET Core MVC (.NET 10), Tailwind CSS, SQLite y Entity Framewo
 - **Pagos:** un solo monto con reparto automático (primero interés pendiente, luego capital). Con el 50% del capital abonado, el interés mensual baja a la mitad.
 - **Estado de cuenta** por préstamo: saldo, interés pendiente, atraso, cuotas generadas e historial de pagos.
 - **Recibo de pago** impreso en una EPSON TM-U220 (ESC/POS) o con vista previa en pantalla.
-- **Pagaré en PDF** con el monto en letras, firmas, testigos y legalización notarial.
+- **Pagaré en PDF** con el monto en letras, firmas, testigos y firma del notario (plantilla de pagaré auténtico notarial).
 - **Reportes:** cartera vigente y morosidad, con impresión y exportación a CSV (Excel).
 - **Dashboard** con datos reales y **Configuración** de empresa e impresora.
 
@@ -261,7 +261,7 @@ En **Configuración → Pagaré** puedes cambiar:
 
 ## Pagaré: aviso legal
 
-El pagaré es una plantilla estándar generada por la aplicación, no asesoría legal. Haz que un abogado la revise antes de usarla con clientes (y revisa también cualquier cambio que hagas al texto). Para un pagaré notarial formal, el notario debe completar y firmar el bloque de legalización.
+El pagaré es una plantilla estándar generada por la aplicación, no asesoría legal. Haz que un abogado la revise antes de usarla con clientes (y revisa también cualquier cambio que hagas al texto). Para un pagaré notarial formal, el notario debe completar los datos en blanco (número de acto, fecha, testigos, garantía) y firmar.
 
 ## Estructura del proyecto
 

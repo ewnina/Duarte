@@ -15,7 +15,7 @@ public partial class PagareService
 
     private const string Linea = "________________________";
 
-    public const string TituloPorDefecto = "PAGARÉ";
+    public const string TituloPorDefecto = "PAGARÉ AUTÉNTICO NOTARIAL";
 
     public static readonly (string Nombre, string Descripcion)[] Variables =
     [
@@ -23,10 +23,20 @@ public partial class PagareService
         ("DEUDOR_CEDULA", "Cédula del cliente (o una línea en blanco si no la tiene)"),
         ("DEUDOR_DIRECCION", "Dirección del cliente"),
         ("DEUDOR_TELEFONO", "Teléfono 1 del cliente"),
+        ("DEUDOR_ESTADO_CIVIL", "Estado civil del cliente (o una línea en blanco)"),
+        ("VEHICULO_TIPO", "Vehículo del cliente: tipo (o una línea en blanco)"),
+        ("VEHICULO_MARCA", "Vehículo: marca"),
+        ("VEHICULO_MODELO", "Vehículo: modelo"),
+        ("VEHICULO_COLOR", "Vehículo: color"),
+        ("VEHICULO_ANIO", "Vehículo: año"),
+        ("VEHICULO_CHASIS", "Vehículo: chasis"),
+        ("VEHICULO_PLACA", "Vehículo: placa y registro"),
+        ("VEHICULO_MATRICULA", "Vehículo: matrícula"),
         ("ACREEDOR", "Nombre de la empresa, en mayúsculas"),
         ("ACREEDOR_RNC", "\", titular del RNC No. …\" si la empresa tiene RNC; si no, queda vacío"),
         ("ACREEDOR_DOMICILIO", "\", con domicilio en …\" si la empresa tiene dirección; si no, queda vacío"),
         ("REPRESENTANTE", "Representante de la empresa"),
+        ("REPRESENTANTE_CEDULA", "Cédula del representante (o una línea en blanco si no está configurada)"),
         ("NUMERO", "Número del pagaré (ejemplo: 000015)"),
         ("MONTO", "Monto con símbolo (ejemplo: RD$ 21,500.50)"),
         ("MONTO_LETRAS", "Monto en letras"),
@@ -41,21 +51,35 @@ public partial class PagareService
     ];
 
     public const string PlantillaPorDefecto = """
-        Yo, **{{DEUDOR}}**, mayor de edad, portador(a) de la Cédula de Identidad y Electoral No. {{DEUDOR_CEDULA}}, domiciliado(a) y residente en {{DEUDOR_DIRECCION}}, teléfono {{DEUDOR_TELEFONO}}, en lo adelante **EL DEUDOR**; por medio del presente **PAGARÉ** me comprometo y obligo a pagar, incondicionalmente, a la orden de **{{ACREEDOR}}**{{ACREEDOR_RNC}}{{ACREEDOR_DOMICILIO}}, en lo adelante **EL ACREEDOR**, o a quien sus derechos represente, en su domicilio o en el lugar que éste indique, la suma de **{{MONTO_LETRAS}} ({{MONTO}})**, valor que he recibido a mi entera satisfacción en fecha {{FECHA}}.
+        En la ciudad de Cotuí, provincia Sánchez Ramírez, República Dominicana, a los ______ días del mes de __________ del año dos mil __________ (__________). Por ante mí, **LIC. ANGEL HERIBERTO ALCANTARA ENCARNACION**, dominicano, mayor de edad, portador de la cédula de identidad y electoral No. 049-0015971-8, Notario Público, provisto de exequátur correspondiente para ejercer en este municipio, miembro activo del Colegio Dominicano de Notarios, registrado bajo la matrícula No. 6705, con estudio profesional abierto en el Apartamento 3, (Segundo Nivel), Plaza Jerez, Edificio 104, de la calle Enriquillo, del sector la Esperanza, de esta ciudad de Cotuí, Provincia Sánchez Ramírez, República Dominicana, encontrándome en mi despacho y en el regular ejercicio de mis funciones, **COMPARECIÓ LIBRE Y VOLUNTARIAMENTE**, asistido de los testigos instrumentales que serán nombrados al final del presente acto, el/la señor(a) **{{DEUDOR}}**, de nacionalidad __________________, mayor de edad, estado civil {{DEUDOR_ESTADO_CIVIL}}, provisto de la cédula de identidad y electoral No. {{DEUDOR_CEDULA}}, domiciliado/a y residente en {{DEUDOR_DIRECCION}}, teléfono {{DEUDOR_TELEFONO}}; y **ME HA DECLARADO** bajo la fe del juramento lo siguiente:
 
-        **PRIMERO: INTERESES.** EL DEUDOR pagará a EL ACREEDOR, sobre el capital adeudado, un interés de **{{INTERES}} mensual**, equivalente a **{{CUOTA_LETRAS}} ({{CUOTA}})** por mes, pagadero por mensualidades vencidas, el día **{{DIA_PAGO}}** de cada mes (o el último día del mes cuando éste no tuviere ese día). Mientras EL DEUDOR haya abonado menos del cincuenta por ciento (50%) del capital original, el interés mensual se mantendrá en la suma indicada, aun cuando realice abonos parciales. Una vez que los abonos a capital alcancen el cincuenta por ciento (50%) del monto original, el interés mensual se reducirá al cincuenta por ciento (50%) de dicha suma y se mantendrá así hasta la total cancelación de la deuda.
+        **PRIMERO:** Que por medio del presente documento me ha manifestado bajo la fe del juramento que el motivo de su comparecencia por ante mí (Notario Público), es dejar establecido un documento auténtico, quien reconoce ser **DEUDOR/A**, de **{{ACREEDOR}}**{{ACREEDOR_RNC}}{{ACREEDOR_DOMICILIO}}, debidamente representada por su Representante Legal señor(a) **{{REPRESENTANTE}}**, dominicano/a, mayor de edad, portador(a) de la cédula de identidad y electoral No. {{REPRESENTANTE_CEDULA}}, por la suma de **{{MONTO_LETRAS}} ({{MONTO}})**, moneda nacional de curso legal, por concepto de préstamo personal, acordado entre las partes, valor que ha recibido a su entera satisfacción en fecha {{FECHA}}. Este préstamo no tiene fecha de vencimiento determinada: el capital será exigible a simple requerimiento de LA ACREEDORA, o cuando EL/LA DEUDOR/A decida cancelarlo, pudiendo realizar abonos al capital en cualquier momento. EL/LA DEUDOR/A pagará un interés de **{{INTERES}} mensual**, equivalente a **{{CUOTA_LETRAS}} ({{CUOTA}})** por mes, pagadero por mensualidades vencidas, el día **{{DIA_PAGO}}** de cada mes (o el último día del mes cuando éste no tuviere ese día). Mientras haya abonado menos del cincuenta por ciento (50%) del capital original, el interés mensual se mantendrá en la suma indicada; una vez que los abonos a capital alcancen el cincuenta por ciento (50%) del monto original, el interés mensual se reducirá al cincuenta por ciento (50%) de dicha suma hasta la total cancelación de la deuda. Todo pago se aplicará primero a los intereses vencidos y el excedente, si lo hubiere, al capital;
 
-        **SEGUNDO: PLAZO Y ABONOS.** Este pagaré no tiene fecha de vencimiento determinada; el capital será exigible a la vista, en cualquier momento, a simple requerimiento de EL ACREEDOR, o cuando EL DEUDOR decida cancelarlo. EL DEUDOR podrá realizar abonos al capital en cualquier momento. Todo pago se aplicará primero a los intereses vencidos y el excedente, si lo hubiere, al capital. EL ACREEDOR entregará a EL DEUDOR un recibo por cada pago realizado.
+        **SEGUNDO:** Que el/la señor(a) **{{DEUDOR}}**, constituye y acepta que la firma de este acto está basada sobre un pagaré notarial en favor de **{{ACREEDOR}}**;
 
-        **TERCERO: INCUMPLIMIENTO.** La falta de pago de los intereses en la fecha indicada facultará a EL ACREEDOR, sin necesidad de intimación ni puesta en mora previa, a exigir el pago inmediato del capital y de los intereses adeudados, y a iniciar las acciones legales que correspondan para su cobro.
+        **TERCERO:** El presente pagaré notarial quedará resuelto de pleno derecho y exigible en su totalidad de la deuda al beneficio del término, por la falta de pago de cualquiera de los intereses vencidos y dejados de pagar por EL/LA DEUDOR/A **{{DEUDOR}}**, quedando LA ACREEDORA **{{ACREEDOR}}**, debidamente representada por su Representante Legal **{{REPRESENTANTE}}**, en tiempo hábil para ejecutar el presente pagaré con todas sus consecuencias legales, sin previa gestión judicial o extrajudicial alguna sobre los bienes activos y pasivos de EL/LA DEUDOR/A, señor(a) **{{DEUDOR}}**;
 
-        **CUARTO: GASTOS DE COBRANZA.** Serán a cargo de EL DEUDOR todos los gastos, costas y honorarios profesionales, judiciales y extrajudiciales, que EL ACREEDOR incurra para obtener el cobro de este pagaré.
+        **CUARTO:** EL/LA DEUDOR/A, señor(a) **{{DEUDOR}}**, pone en garantía el vehículo que se describe a continuación:
+        TIPO DE VEHÍCULO: {{VEHICULO_TIPO}}
+        MARCA: {{VEHICULO_MARCA}}
+        MODELO: {{VEHICULO_MODELO}}
+        COLOR: {{VEHICULO_COLOR}}
+        AÑO: {{VEHICULO_ANIO}}
+        CHASIS NO.: {{VEHICULO_CHASIS}}
+        PLACA Y REGISTRO NO.: {{VEHICULO_PLACA}}
+        MATRÍCULA No.: {{VEHICULO_MATRICULA}}
 
-        **QUINTO: ELECCIÓN DE DOMICILIO Y JURISDICCIÓN.** Para todos los fines y consecuencias legales de este pagaré, EL DEUDOR hace elección de domicilio en la dirección arriba indicada y se somete a la jurisdicción de los tribunales competentes de {{CIUDAD}}.
+        **QUINTO:** El/la DEUDOR/A, señor(a) **{{DEUDOR}}**, autoriza y faculta a LA ACREEDORA **{{ACREEDOR}}**, debidamente representada por su Representante Legal **{{REPRESENTANTE}}**, para que en caso de incumplimiento de este pagaré notarial pueda apropiarse de cualquier cantidad de dinero o cualesquiera otros muebles o inmuebles que se encuentren en manos de un tercero o en sus propias manos, para con los mismos cubrir el pago del capital, accesorios o derechos que nacieren de toda deuda vencida de este contrato;
 
-        EL DEUDOR declara que ha leído y comprendido el contenido íntegro de este pagaré, que lo suscribe de manera libre y voluntaria, y que lo acepta en todas sus partes.
+        **SEXTO:** Las partes han decidido dar su consentimiento a fin de que este pagaré notarial tenga su condición de título ejecutivo con la misma fuerza que una sentencia judicial con autoridad de la cosa irrevocablemente juzgada, renunciando al fuero de domicilio y comprometiendo todos los bienes presentes y futuros para el cumplimiento del presente pagaré;
 
-        Hecho y firmado {{LUGAR_Y_FECHA}}.
+        **SÉPTIMO:** Para lo no estipulado en el presente pagaré notarial, las partes se remiten al derecho común;
+
+        **OCTAVO:** EL/LA DEUDOR/A, señor(a) **{{DEUDOR}}**, acepta que para los fines y consecuencias legales del presente acto reconoce la operatividad del artículo 545 del Código de Procedimiento Civil de la República Dominicana;
+
+        **NOVENO:** EL/LA DEUDOR/A, señor(a) **{{DEUDOR}}**, avala como buenos y válidos todos los ordinales señalados anteriormente, contentivos en las obligaciones contraídas con LA ACREEDORA **{{ACREEDOR}}**, debidamente representada por su Representante Legal **{{REPRESENTANTE}}**.
+
+        **TRANSCRITO Y FIRMADO** en dos originales, en presencia de los testigos señores __________________________ y __________________________, dominicanos, mayores de edad, solteros, portadores de las cédulas de identidad y electoral Nos. __________________ y __________________, domiciliados y residentes en esta ciudad de Cotuí, Provincia Sánchez Ramírez, República Dominicana; testigos instrumentales requeridos al efecto, libres de tachas y excepciones que establece la ley, acto este al cual he dado lectura en alta voz en presencia de los comparecientes y testigos, quienes después de aprobarlo, lo han firmado ante mí y junto conmigo, considerándolo **BUENO Y VÁLIDO**, por la suma de **{{MONTO_LETRAS}} ({{MONTO}})**.
         """;
 
     [GeneratedRegex(@"\{\{\s*(\w+)\s*\}\}")]
@@ -106,7 +130,7 @@ public partial class PagareService
         normal.ParagraphFormat.LineSpacing = 1.12;
 
         var sec = doc.AddSection();
-        sec.PageSetup.PageFormat = PageFormat.Letter;
+        sec.PageSetup.PageFormat = PageFormat.Legal;
         sec.PageSetup.LeftMargin = "2.5cm";
         sec.PageSetup.RightMargin = "2.5cm";
         sec.PageSetup.TopMargin = "2.2cm";
@@ -126,17 +150,10 @@ public partial class PagareService
         encabezado.Format.Font.Bold = true;
         encabezado.Format.SpaceAfter = "2pt";
 
-        var sub = sec.AddParagraph($"No. {numero}");
-        sub.Format.Alignment = ParagraphAlignment.Center;
+        var sub = sec.AddParagraph("ACTO No. __________");
+        sub.Format.Alignment = ParagraphAlignment.Left;
         sub.Format.Font.Size = 12;
-        sub.Format.SpaceAfter = "10pt";
-
-        var bueno = sec.AddParagraph();
-        bueno.Format.Alignment = ParagraphAlignment.Center;
-        bueno.Format.Borders.Width = 0.75;
-        bueno.Format.Borders.Distance = "5pt";
-        bueno.Format.SpaceAfter = "14pt";
-        bueno.AddFormattedText($"BUENO POR {variables["MONTO"]}", TextFormat.Bold);
+        sub.Format.SpaceAfter = "14pt";
 
         var plantilla = string.IsNullOrWhiteSpace(cfg.PagareTexto) ? PlantillaPorDefecto : cfg.PagareTexto;
         var parrafos = SeparadorParrafos()
@@ -157,40 +174,36 @@ public partial class PagareService
         }
 
         var cedulaDeudor = string.IsNullOrWhiteSpace(cliente.Cedula) ? Linea : cliente.Cedula;
-        Firmas(sec,
-            ("EL DEUDOR", cliente.Nombre, "Cédula No. " + cedulaDeudor),
-            ("EL ACREEDOR", string.IsNullOrWhiteSpace(cfg.Representante) ? cfg.Empresa : $"{cfg.Representante} — {cfg.Empresa}",
-                "Cédula No. " + (string.IsNullOrWhiteSpace(cfg.RepresentanteCedula) ? Linea : cfg.RepresentanteCedula)));
+        Firmas(sec, (variables["REPRESENTANTE"],
+            [$"En Representación de la COMPAÑÍA {variables["ACREEDOR"]}", "Acreedor/a"]), null);
+
+        Firmas(sec, ("EL/LA DEUDOR/A", [cliente.Nombre, "Cédula No. " + cedulaDeudor]), null);
 
         if (cfg.PagareTestigos)
         {
             Firmas(sec,
-                ("TESTIGO", "Nombre: " + Linea[..16], "Cédula No. " + Linea),
-                ("TESTIGO", "Nombre: " + Linea[..16], "Cédula No. " + Linea));
+                ("TESTIGO", ["Nombre: " + Linea[..16], "Cédula No. " + Linea]),
+                ("TESTIGO", ["Nombre: " + Linea[..16], "Cédula No. " + Linea]));
         }
 
         if (cfg.PagareNotario)
-        {
-            var notario = sec.AddParagraph();
-            notario.Format.SpaceBefore = "10pt";
-            notario.Format.KeepTogether = true;
-            notario.Format.Borders.Width = 0.5;
-            notario.Format.Borders.Distance = "6pt";
-            notario.Format.Font.Size = 10.5;
-            notario.AddFormattedText("LEGALIZACIÓN DE FIRMAS. ", TextFormat.Bold);
-            notario.AddText("Yo, ______________________________________, Notario Público de los del número de ______________________, " +
-                            "matrícula No. ____________, CERTIFICO Y DOY FE de que las firmas que anteceden fueron puestas libre y voluntariamente " +
-                            "en mi presencia por las personas cuyos nombres figuran en este documento, quienes me han declarado que son las mismas " +
-                            "que acostumbran a usar en todos los actos de su vida pública y privada. En la ciudad de ______________________, " +
-                            "a los ______ días del mes de ______________________ del año ____________.");
-            var firmaNotario = sec.AddParagraph("______________________________\nNotario Público");
-            firmaNotario.Format.Alignment = ParagraphAlignment.Center;
-            firmaNotario.Format.SpaceBefore = "30pt";
-            firmaNotario.Format.KeepTogether = true;
-        }
+            Firmas(sec, (NotarioNombre, ["Notario Público"]), null);
 
         var render = new PdfDocumentRenderer { Document = doc };
         render.RenderDocument();
+
+        var fuente = new PdfSharp.Drawing.XFont("Times New Roman", 9);
+        var paginas = render.PdfDocument.Pages;
+        for (var i = 0; i < paginas.Count - 1; i++)
+        {
+            using var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(paginas[i]);
+            var margen = PdfSharp.Drawing.XUnit.FromCentimeter(2.5).Point;
+            var y = paginas[i].Height.Point - PdfSharp.Drawing.XUnit.FromCentimeter(1.25).Point - 19;
+            gfx.DrawString("(Sigue al dorso)", fuente, PdfSharp.Drawing.XBrushes.Black,
+                new PdfSharp.Drawing.XRect(margen, y, paginas[i].Width.Point - 2 * margen, 12),
+                PdfSharp.Drawing.XStringFormats.TopRight);
+        }
+
         using var ms = new MemoryStream();
         render.PdfDocument.Save(ms, false);
         return ms.ToArray();
@@ -214,10 +227,20 @@ public partial class PagareService
             ["DEUDOR_CEDULA"] = string.IsNullOrWhiteSpace(cliente.Cedula) ? Linea : cliente.Cedula.Replace('-', '‑'),
             ["DEUDOR_DIRECCION"] = string.IsNullOrWhiteSpace(cliente.Direccion) ? Linea + Linea : cliente.Direccion,
             ["DEUDOR_TELEFONO"] = string.IsNullOrWhiteSpace(cliente.Telefono1) ? "______________" : cliente.Telefono1,
+            ["DEUDOR_ESTADO_CIVIL"] = Dato(cliente.EstadoCivil, 18),
+            ["VEHICULO_TIPO"] = Dato(cliente.VehiculoTipo),
+            ["VEHICULO_MARCA"] = Dato(cliente.VehiculoMarca),
+            ["VEHICULO_MODELO"] = Dato(cliente.VehiculoModelo),
+            ["VEHICULO_COLOR"] = Dato(cliente.VehiculoColor),
+            ["VEHICULO_ANIO"] = Dato(cliente.VehiculoAnio),
+            ["VEHICULO_CHASIS"] = Dato(cliente.VehiculoChasis),
+            ["VEHICULO_PLACA"] = Dato(cliente.VehiculoPlaca),
+            ["VEHICULO_MATRICULA"] = Dato(cliente.VehiculoMatricula),
             ["ACREEDOR"] = cfg.Empresa.ToUpperInvariant(),
             ["ACREEDOR_RNC"] = string.IsNullOrWhiteSpace(cfg.Rnc) ? "" : $", titular del RNC No. {cfg.Rnc}",
             ["ACREEDOR_DOMICILIO"] = string.IsNullOrWhiteSpace(cfg.Direccion) ? "" : $", con domicilio en {cfg.Direccion}",
             ["REPRESENTANTE"] = string.IsNullOrWhiteSpace(cfg.Representante) ? Linea : cfg.Representante,
+            ["REPRESENTANTE_CEDULA"] = string.IsNullOrWhiteSpace(cfg.RepresentanteCedula) ? Linea : cfg.RepresentanteCedula.Replace('-', '‑'),
             ["NUMERO"] = $"{p.Id:D6}",
             ["MONTO"] = $"{moneda} {Dinero(p.Monto)}",
             ["MONTO_LETRAS"] = NumeroALetras.Moneda(p.Monto, cfg.MonedaNombre),
@@ -232,6 +255,9 @@ public partial class PagareService
         };
     }
 
+    private static string Dato(string? valor, int largoLinea = 26) =>
+        string.IsNullOrWhiteSpace(valor) ? new string('_', largoLinea) : valor.Trim();
+
     private static string Sustituir(string texto, Dictionary<string, string> variables) =>
         VariableRegex().Replace(texto, m => variables.TryGetValue(m.Groups[1].Value, out var v) ? v : m.Value);
 
@@ -239,6 +265,7 @@ public partial class PagareService
     {
         var par = sec.AddParagraph();
         var lineas = texto.Split('\n');
+        if (lineas.Length > 1) par.Format.Alignment = ParagraphAlignment.Left;
         for (var l = 0; l < lineas.Length; l++)
         {
             if (l > 0) par.AddLineBreak();
@@ -253,13 +280,25 @@ public partial class PagareService
         return par;
     }
 
-    private static void Firmas(Section sec, (string Rol, string Linea1, string Linea2) izq, (string Rol, string Linea1, string Linea2) der)
+    private const string NotarioNombre = "LIC. ANGEL HERIBERTO ALCANTARA ENCARNACION";
+
+    // der == null: una sola firma centrada
+    private static void Firmas(Section sec, (string Rol, string[] Lineas) izq, (string Rol, string[] Lineas)? der)
     {
         var tabla = sec.AddTable();
         tabla.Borders.Width = 0;
-        tabla.AddColumn("7.2cm");
-        tabla.AddColumn("1.6cm");
-        tabla.AddColumn("7.2cm");
+        if (der is null)
+        {
+            tabla.AddColumn("2.3cm");
+            tabla.AddColumn("12cm");
+            tabla.AddColumn("2.3cm");
+        }
+        else
+        {
+            tabla.AddColumn("7.2cm");
+            tabla.AddColumn("1.6cm");
+            tabla.AddColumn("7.2cm");
+        }
 
         var espacio = tabla.AddRow();
         espacio.Height = "1.5cm";
@@ -267,7 +306,8 @@ public partial class PagareService
         espacio.KeepWith = 1;
 
         var fila = tabla.AddRow();
-        foreach (var (col, datos) in new[] { (0, izq), (2, der) })
+        var bloques = der is null ? new[] { (1, izq) } : [(0, izq), (2, der.Value)];
+        foreach (var (col, datos) in bloques)
         {
             var celda = fila.Cells[col];
             celda.Borders.Top.Width = 0.75;
@@ -275,14 +315,13 @@ public partial class PagareService
             p1.Format.Alignment = ParagraphAlignment.Center;
             p1.Format.Font.Bold = true;
             p1.Format.SpaceAfter = "1pt";
-            var p2 = celda.AddParagraph(datos.Linea1);
-            p2.Format.Alignment = ParagraphAlignment.Center;
-            p2.Format.Font.Size = 10;
-            p2.Format.SpaceAfter = "1pt";
-            var p3 = celda.AddParagraph(datos.Linea2);
-            p3.Format.Alignment = ParagraphAlignment.Center;
-            p3.Format.Font.Size = 10;
-            p3.Format.SpaceAfter = "0pt";
+            foreach (var linea in datos.Lineas)
+            {
+                var p = celda.AddParagraph(linea);
+                p.Format.Alignment = ParagraphAlignment.Center;
+                p.Format.Font.Size = 10;
+                p.Format.SpaceAfter = "1pt";
+            }
         }
     }
 

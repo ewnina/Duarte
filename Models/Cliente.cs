@@ -17,6 +17,10 @@ public class Cliente
     public string? Cedula { get; set; }
 
     [StringLength(30)]
+    [Display(Name = "Estado civil")]
+    public string? EstadoCivil { get; set; }
+
+    [StringLength(30)]
     [Phone(ErrorMessage = "Teléfono no válido")]
     [Display(Name = "Teléfono 1")]
     public string? Telefono1 { get; set; }
@@ -37,6 +41,38 @@ public class Cliente
     [StringLength(200)]
     [Display(Name = "Próximo a")]
     public string? ProximoA { get; set; }
+
+    [StringLength(60)]
+    [Display(Name = "Tipo de vehículo")]
+    public string? VehiculoTipo { get; set; }
+
+    [StringLength(60)]
+    [Display(Name = "Marca")]
+    public string? VehiculoMarca { get; set; }
+
+    [StringLength(60)]
+    [Display(Name = "Modelo")]
+    public string? VehiculoModelo { get; set; }
+
+    [StringLength(40)]
+    [Display(Name = "Color")]
+    public string? VehiculoColor { get; set; }
+
+    [StringLength(10)]
+    [Display(Name = "Año")]
+    public string? VehiculoAnio { get; set; }
+
+    [StringLength(40)]
+    [Display(Name = "Chasis No.")]
+    public string? VehiculoChasis { get; set; }
+
+    [StringLength(40)]
+    [Display(Name = "Placa y registro No.")]
+    public string? VehiculoPlaca { get; set; }
+
+    [StringLength(40)]
+    [Display(Name = "Matrícula No.")]
+    public string? VehiculoMatricula { get; set; }
 
     [StringLength(150)]
     [Display(Name = "Referencia 1")]

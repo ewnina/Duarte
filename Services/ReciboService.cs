@@ -43,7 +43,8 @@ public class ReciboService(ConfiguracionService configuracion)
         if (!string.IsNullOrWhiteSpace(cfg.Telefono)) b.Centro("Tel: " + cfg.Telefono);
         b.Separador();
         b.Linea("RECIBO DE PAGO", $"No. {pago.Id:D6}", negrita: true);
-        b.Linea("Fecha:", pago.Fecha.ToString("dd/MM/yyyy"));
+        b.Linea("Fecha de recibo:", DateTime.Now.ToString("dd/MM/yyyy hh:mm tt", System.Globalization.CultureInfo.InvariantCulture));
+        b.Linea("Fecha de pago:", pago.Fecha.ToString("dd/MM/yyyy"));
         b.Linea("Préstamo:", $"#{pago.PrestamoId}");
         b.Texto("Cliente: " + cliente);
         b.Separador();
